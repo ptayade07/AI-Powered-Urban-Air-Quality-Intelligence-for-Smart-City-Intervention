@@ -1,0 +1,347 @@
+<title>Urban Air Quality Intelligence — Ward Dashboard</title>
+<style>
+  .viz-root {
+    color-scheme: light;
+    --surface-1:      #fcfcfb;
+    --page:           #f9f9f7;
+    --text-primary:   #0b0b0b;
+    --text-secondary: #52514e;
+    --text-muted:     #898781;
+    --gridline:       #e1e0d9;
+    --baseline:       #c3c2b7;
+    --border:         rgba(11,11,11,0.10);
+    --seq-100: #cde2fb; --seq-200: #9ec5f4; --seq-300: #6da7ec; --seq-400: #3987e5; --seq-500: #256abf; --seq-600: #184f95;
+    --src-traffic:      #2a78d6;
+    --src-construction: #eb6834;
+    --src-industrial:   #1baf7a;
+    --src-mixed:        #eda100;
+    --status-good:     #0ca30c;
+    --status-warning:  #fab219;
+    --status-serious:  #ec835a;
+    --status-critical: #d03b3b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) .viz-root {
+      color-scheme: dark;
+      --surface-1:      #1a1a19;
+      --page:           #0d0d0d;
+      --text-primary:   #ffffff;
+      --text-secondary: #c3c2b7;
+      --text-muted:     #898781;
+      --gridline:       #2c2c2a;
+      --baseline:       #383835;
+      --border:         rgba(255,255,255,0.10);
+      --seq-100: #cde2fb; --seq-200: #9ec5f4; --seq-300: #6da7ec; --seq-400: #3987e5; --seq-500: #256abf; --seq-600: #184f95;
+      --src-traffic:      #3987e5;
+      --src-construction: #d95926;
+      --src-industrial:   #199e70;
+      --src-mixed:        #c98500;
+    }
+  }
+  :root[data-theme="dark"] .viz-root {
+    color-scheme: dark;
+    --surface-1:      #1a1a19;
+    --page:           #0d0d0d;
+    --text-primary:   #ffffff;
+    --text-secondary: #c3c2b7;
+    --text-muted:     #898781;
+    --gridline:       #2c2c2a;
+    --baseline:       #383835;
+    --border:         rgba(255,255,255,0.10);
+    --src-traffic:      #3987e5;
+    --src-construction: #d95926;
+    --src-industrial:   #199e70;
+    --src-mixed:        #c98500;
+  }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  .viz-root {
+    background: var(--page);
+    color: var(--text-primary);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    padding: 28px 20px 60px;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .subtitle { color: var(--text-secondary); font-size: 14px; margin: 0 0 24px; }
+
+  .panel {
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    overflow-x: auto;
+  }
+  .panel h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .04em; color: var(--text-secondary); margin: 0 0 16px; }
+
+  /* Bar chart */
+  .bar-row { display: grid; grid-template-columns: 160px 1fr 56px; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--gridline); }
+  .bar-row:last-child { border-bottom: none; }
+  .bar-label { font-size: 13px; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar-track { position: relative; height: 18px; background: transparent; border-bottom: 1px solid var(--baseline); }
+  .bar-fill { position: absolute; left: 0; bottom: 0; height: 14px; border-radius: 4px 4px 0 0; }
+  .bar-value { font-size: 12px; color: var(--text-secondary); text-align: right; font-variant-numeric: tabular-nums; }
+  .scale-ticks { display: grid; grid-template-columns: 160px 1fr 56px; font-size: 11px; color: var(--text-muted); margin-top: 6px; }
+  .scale-ticks .ticks { display: flex; justify-content: space-between; }
+
+  .status-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; padding: 2px 8px 2px 6px; border-radius: 999px; white-space: nowrap; }
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+  .status-good     { color: var(--status-good); }
+  .status-warning  { color: #9a6a00; }
+  .status-serious  { color: #a04a1e; }
+  .status-critical { color: var(--status-critical); }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) .status-warning  { color: var(--status-warning); }
+    :root:where(:not([data-theme="light"])) .status-serious  { color: var(--status-serious); }
+  }
+  :root[data-theme="dark"] .status-warning { color: var(--status-warning); }
+  :root[data-theme="dark"] .status-serious { color: var(--status-serious); }
+  .status-good .status-dot     { background: var(--status-good); }
+  .status-warning .status-dot  { background: var(--status-warning); }
+  .status-serious .status-dot  { background: var(--status-serious); }
+  .status-critical .status-dot { background: var(--status-critical); }
+
+  /* Cards */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .card-zone { font-size: 15px; font-weight: 600; }
+  .card-aqi { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+  .source-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; color: #fff; margin-bottom: 10px; }
+  .src-vehicular_traffic     { background: var(--src-traffic); }
+  .src-construction_dust     { background: var(--src-construction); }
+  .src-industrial_emissions  { background: var(--src-industrial); }
+  .src-mixed_regional_transport { background: var(--src-mixed); color: #3a2c00; }
+  .confidence { font-size: 11px; color: var(--text-muted); margin-left: 6px; }
+  .rationale { font-size: 12.5px; color: var(--text-secondary); line-height: 1.45; margin: 0 0 10px; }
+  .advisory { font-size: 12.5px; line-height: 1.5; background: var(--page); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+  .advisory .lang-label { font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: var(--text-muted); display: block; margin-bottom: 3px; }
+  .advisory .en { margin-bottom: 8px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--gridline); white-space: nowrap; }
+  th { color: var(--text-muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .03em; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.wrap-cell { white-space: normal; max-width: 260px; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--text-secondary); margin-top: 14px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-swatch { width: 10px; height: 10px; border-radius: 3px; }
+
+  .note { font-size: 11.5px; color: var(--text-muted); margin-top: 10px; }
+</style>
+
+<div class="viz-root">
+  <div class="wrap">
+    <h1>Urban Air Quality Intelligence — Ward Dashboard</h1>
+    <p class="subtitle">Synthetic demo data, Bengaluru wards · Source attribution + citizen advisory agent (heuristic fallback; swaps to live LLM with ANTHROPIC_API_KEY)</p>
+
+    <div class="panel">
+      <h2>AQI by Ward</h2>
+      <div id="bar-chart"></div>
+      <div class="note">Bars colored by severity status (good → critical). Values are current-hour AQI.</div>
+    </div>
+
+    <div class="panel">
+      <h2>Source Attribution &amp; Citizen Advisory</h2>
+      <div class="grid" id="card-grid"></div>
+      <div class="legend" id="source-legend"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Full Data (table view)</h2>
+      <div style="overflow-x:auto">
+        <table id="data-table">
+          <thead>
+            <tr><th>Ward</th><th class="num">AQI</th><th>Category</th><th>Top source</th><th class="num">Confidence</th><th class="wrap-cell">Rationale</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const RESULTS = [
+  {
+    "top_source": "construction_dust",
+    "confidence": 0.37,
+    "rationale": "6 active construction permits nearby correlate strongly with elevated PM2.5 (112 ug/m3).",
+    "advisory_en": "Air quality in Whitefield is 'Poor' (AQI 187), driven mainly by construction dust. Sensitive groups (children, elderly, respiratory patients) should avoid outdoor exposure and use masks outdoors.",
+    "advisory_local": "ನಿರ್ಮಾಣ ಧೂಳಿನಿಂದಾಗಿ ಗಾಳಿಯ ಗುಣಮಟ್ಟ ಹದಗೆಟ್ಟಿದೆ. ಮಾಸ್ಕ್ ಧರಿಸಿ ಮತ್ತು ಕಿಟಕಿಗಳನ್ನು ಮುಚ್ಚಿ.",
+    "zone": "Whitefield",
+    "aqi": 187,
+    "category": "Poor",
+    "sensitive_sites": {
+      "schools": 4,
+      "hospitals": 1,
+      "elderly_homes": 0
+    }
+  },
+  {
+    "top_source": "industrial_emissions",
+    "confidence": 0.65,
+    "rationale": "Proximity to industrial stacks (0.4 km) combined with NE wind carrying emissions toward the ward is the likely driver.",
+    "advisory_en": "Air quality in Peenya Industrial Area is 'Very Poor' (AQI 241), driven mainly by industrial emissions. Sensitive groups (children, elderly, respiratory patients) should avoid outdoor exposure and use masks outdoors.",
+    "advisory_local": "ಕೈಗಾರಿಕಾ ಹೊರಸೂಸುವಿಕೆಯಿಂದಾಗಿ ಗಾಳಿ ವಿಷಪೂರಿತವಾಗಿದೆ. ಸೂಕ್ಷ್ಮ ಗುಂಪುಗಳು ಹೊರಗೆ ಹೋಗುವುದನ್ನು ತಪ್ಪಿಸಿ.",
+    "zone": "Peenya Industrial Area",
+    "aqi": 241,
+    "category": "Very Poor",
+    "sensitive_sites": {
+      "schools": 2,
+      "hospitals": 0,
+      "elderly_homes": 1
+    }
+  },
+  {
+    "top_source": "vehicular_traffic",
+    "confidence": 0.62,
+    "rationale": "High traffic density is the dominant contributor given limited industrial proximity (12.0 km) and low construction activity.",
+    "advisory_en": "Air quality in Koramangala is 'Moderate' (AQI 142), driven mainly by vehicular traffic. General population can continue normal activity; sensitive groups should monitor symptoms.",
+    "advisory_local": "ವಾಹನ ದಟ್ಟಣೆಯಿಂದಾಗಿ ಗಾಳಿಯ ಗುಣಮಟ್ಟ ಕಳಪೆಯಾಗಿದೆ. ಹೊರಾಂಗಣ ಚಟುವಟಿಕೆಗಳನ್ನು ಕಡಿಮೆ ಮಾಡಿ.",
+    "zone": "Koramangala",
+    "aqi": 142,
+    "category": "Moderate",
+    "sensitive_sites": {
+      "schools": 5,
+      "hospitals": 2,
+      "elderly_homes": 1
+    }
+  },
+  {
+    "top_source": "construction_dust",
+    "confidence": 0.45,
+    "rationale": "9 active construction permits nearby correlate strongly with elevated PM2.5 (48 ug/m3).",
+    "advisory_en": "Air quality in Electronic City is 'Satisfactory' (AQI 96), driven mainly by construction dust. General population can continue normal activity; sensitive groups should monitor symptoms.",
+    "advisory_local": "ನಿರ್ಮಾಣ ಧೂಳಿನಿಂದಾಗಿ ಗಾಳಿಯ ಗುಣಮಟ್ಟ ಹದಗೆಟ್ಟಿದೆ. ಮಾಸ್ಕ್ ಧರಿಸಿ ಮತ್ತು ಕಿಟಕಿಗಳನ್ನು ಮುಚ್ಚಿ.",
+    "zone": "Electronic City",
+    "aqi": 96,
+    "category": "Satisfactory",
+    "sensitive_sites": {
+      "schools": 3,
+      "hospitals": 1,
+      "elderly_homes": 0
+    }
+  },
+  {
+    "top_source": "vehicular_traffic",
+    "confidence": 0.59,
+    "rationale": "Medium traffic density is the dominant contributor given limited industrial proximity (15.0 km) and low construction activity.",
+    "advisory_en": "Air quality in Jayanagar is 'Satisfactory' (AQI 78), driven mainly by vehicular traffic. General population can continue normal activity; sensitive groups should monitor symptoms.",
+    "advisory_local": "ವಾಹನ ದಟ್ಟಣೆಯಿಂದಾಗಿ ಗಾಳಿಯ ಗುಣಮಟ್ಟ ಕಳಪೆಯಾಗಿದೆ. ಹೊರಾಂಗಣ ಚಟುವಟಿಕೆಗಳನ್ನು ಕಡಿಮೆ ಮಾಡಿ.",
+    "zone": "Jayanagar",
+    "aqi": 78,
+    "category": "Satisfactory",
+    "sensitive_sites": {
+      "schools": 6,
+      "hospitals": 3,
+      "elderly_homes": 2
+    }
+  },
+  {
+    "top_source": "industrial_emissions",
+    "confidence": 0.58,
+    "rationale": "Proximity to industrial stacks (1.1 km) combined with NE wind carrying emissions toward the ward is the likely driver.",
+    "advisory_en": "Air quality in Yeshwanthpur Rail Yard is 'Very Poor' (AQI 205), driven mainly by industrial emissions. Sensitive groups (children, elderly, respiratory patients) should avoid outdoor exposure and use masks outdoors.",
+    "advisory_local": "ಕೈಗಾರಿಕಾ ಹೊರಸೂಸುವಿಕೆಯಿಂದಾಗಿ ಗಾಳಿ ವಿಷಪೂರಿತವಾಗಿದೆ. ಸೂಕ್ಷ್ಮ ಗುಂಪುಗಳು ಹೊರಗೆ ಹೋಗುವುದನ್ನು ತಪ್ಪಿಸಿ.",
+    "zone": "Yeshwanthpur Rail Yard",
+    "aqi": 205,
+    "category": "Very Poor",
+    "sensitive_sites": {
+      "schools": 1,
+      "hospitals": 0,
+      "elderly_homes": 0
+    }
+  }
+];
+
+const SOURCE_META = {
+  vehicular_traffic:        { label: "Vehicular traffic",     cls: "src-vehicular_traffic",     var: "--src-traffic" },
+  construction_dust:        { label: "Construction dust",     cls: "src-construction_dust",     var: "--src-construction" },
+  industrial_emissions:     { label: "Industrial emissions",  cls: "src-industrial_emissions",  var: "--src-industrial" },
+  mixed_regional_transport: { label: "Mixed / regional",      cls: "src-mixed_regional_transport", var: "--src-mixed" },
+};
+
+function statusFor(aqi) {
+  if (aqi <= 100) return { cls: "status-good",     label: "Good/Satisfactory" };
+  if (aqi <= 150) return { cls: "status-warning",  label: "Moderate" };
+  if (aqi <= 200) return { cls: "status-serious",  label: "Poor" };
+  return { cls: "status-critical", label: "Very Poor/Severe" };
+}
+
+function barColor(aqi) {
+  if (aqi <= 100) return "var(--status-good)";
+  if (aqi <= 150) return "var(--status-warning)";
+  if (aqi <= 200) return "var(--status-serious)";
+  return "var(--status-critical)";
+}
+
+// --- Bar chart ---
+const maxAqi = Math.max(...RESULTS.map(r => r.aqi), 300);
+const sorted = [...RESULTS].sort((a, b) => b.aqi - a.aqi);
+const barChart = document.getElementById("bar-chart");
+sorted.forEach(r => {
+  const pct = (r.aqi / maxAqi) * 100;
+  const row = document.createElement("div");
+  row.className = "bar-row";
+  row.title = `${r.zone}: AQI ${r.aqi} (${r.category})`;
+  row.innerHTML = `
+    <div class="bar-label">${r.zone}</div>
+    <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${barColor(r.aqi)}"></div></div>
+    <div class="bar-value">${r.aqi}</div>
+  `;
+  barChart.appendChild(row);
+});
+const ticks = document.createElement("div");
+ticks.className = "scale-ticks";
+ticks.innerHTML = `<div></div><div class="ticks"><span>0</span><span>${Math.round(maxAqi/2)}</span><span>${maxAqi}</span></div><div></div>`;
+barChart.appendChild(ticks);
+
+// --- Cards ---
+const cardGrid = document.getElementById("card-grid");
+RESULTS.forEach(r => {
+  const src = SOURCE_META[r.top_source] || { label: r.top_source, cls: "src-mixed_regional_transport" };
+  const st = statusFor(r.aqi);
+  const card = document.createElement("div");
+  card.className = "card";
+  card.innerHTML = `
+    <div class="card-top">
+      <div>
+        <div class="card-zone">${r.zone}</div>
+        <div class="card-aqi">AQI ${r.aqi} · ${r.category}</div>
+      </div>
+      <span class="status-badge ${st.cls}"><span class="status-dot"></span>${st.label}</span>
+    </div>
+    <span class="source-badge ${src.cls}">${src.label}<span class="confidence">${Math.round(r.confidence*100)}%</span></span>
+    <p class="rationale">${r.rationale}</p>
+    <div class="advisory">
+      <span class="lang-label">English</span>
+      <div class="en">${r.advisory_en}</div>
+      <span class="lang-label">Regional language</span>
+      <div>${r.advisory_local}</div>
+    </div>
+  `;
+  cardGrid.appendChild(card);
+});
+
+// legend for source categories (identity — color + always-visible label already on each badge)
+const legend = document.getElementById("source-legend");
+Object.values(SOURCE_META).forEach(m => {
+  const item = document.createElement("div");
+  item.className = "legend-item";
+  item.innerHTML = `<span class="legend-swatch" style="background:var(${m.var})"></span>${m.label}`;
+  legend.appendChild(item);
+});
+
+// --- Table ---
+const tbody = document.querySelector("#data-table tbody");
+sorted.forEach(r => {
+  const src = SOURCE_META[r.top_source] || { label: r.top_source };
+  const tr = document.createElement("tr");
+  tr.innerHTML = `<td>${r.zone}</td><td class="num">${r.aqi}</td><td>${r.category}</td><td>${src.label}</td><td class="num">${Math.round(r.confidence*100)}%</td><td class="wrap-cell">${r.rationale}</td>`;
+  tbody.appendChild(tr);
+});
+</script>
