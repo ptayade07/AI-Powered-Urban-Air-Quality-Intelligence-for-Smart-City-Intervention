@@ -1,0 +1,92 @@
+[
+  {
+    "top_source": "construction_dust",
+    "confidence": 0.37,
+    "rationale": "6 active construction permits nearby correlate strongly with elevated PM2.5 (112 ug/m3).",
+    "advisory_en": "Air quality in Whitefield is 'Poor' (AQI 187), driven mainly by construction dust. Sensitive groups (children, elderly, respiratory patients) should avoid outdoor exposure and use masks outdoors.",
+    "advisory_local": "ನಿರ್ಮಾಣ ಧೂಳಿನಿಂದಾಗಿ ಗಾಳಿಯ ಗುಣಮಟ್ಟ ಹದಗೆಟ್ಟಿದೆ. ಮಾಸ್ಕ್ ಧರಿಸಿ ಮತ್ತು ಕಿಟಕಿಗಳನ್ನು ಮುಚ್ಚಿ.",
+    "zone": "Whitefield",
+    "aqi": 187,
+    "category": "Poor",
+    "sensitive_sites": {
+      "schools": 4,
+      "hospitals": 1,
+      "elderly_homes": 0
+    }
+  },
+  {
+    "top_source": "industrial_emissions",
+    "confidence": 0.65,
+    "rationale": "Proximity to industrial stacks (0.4 km) combined with NE wind carrying emissions toward the ward is the likely driver.",
+    "advisory_en": "Air quality in Peenya Industrial Area is 'Very Poor' (AQI 241), driven mainly by industrial emissions. Sensitive groups (children, elderly, respiratory patients) should avoid outdoor exposure and use masks outdoors.",
+    "advisory_local": "ಕೈಗಾರಿಕಾ ಹೊರಸೂಸುವಿಕೆಯಿಂದಾಗಿ ಗಾಳಿ ವಿಷಪೂರಿತವಾಗಿದೆ. ಸೂಕ್ಷ್ಮ ಗುಂಪುಗಳು ಹೊರಗೆ ಹೋಗುವುದನ್ನು ತಪ್ಪಿಸಿ.",
+    "zone": "Peenya Industrial Area",
+    "aqi": 241,
+    "category": "Very Poor",
+    "sensitive_sites": {
+      "schools": 2,
+      "hospitals": 0,
+      "elderly_homes": 1
+    }
+  },
+  {
+    "top_source": "vehicular_traffic",
+    "confidence": 0.62,
+    "rationale": "High traffic density is the dominant contributor given limited industrial proximity (12.0 km) and low construction activity.",
+    "advisory_en": "Air quality in Koramangala is 'Moderate' (AQI 142), driven mainly by vehicular traffic. General population can continue normal activity; sensitive groups should monitor symptoms.",
+    "advisory_local": "ವಾಹನ ದಟ್ಟಣೆಯಿಂದಾಗಿ ಗಾಳಿಯ ಗುಣಮಟ್ಟ ಕಳಪೆಯಾಗಿದೆ. ಹೊರಾಂಗಣ ಚಟುವಟಿಕೆಗಳನ್ನು ಕಡಿಮೆ ಮಾಡಿ.",
+    "zone": "Koramangala",
+    "aqi": 142,
+    "category": "Moderate",
+    "sensitive_sites": {
+      "schools": 5,
+      "hospitals": 2,
+      "elderly_homes": 1
+    }
+  },
+  {
+    "top_source": "construction_dust",
+    "confidence": 0.45,
+    "rationale": "9 active construction permits nearby correlate strongly with elevated PM2.5 (48 ug/m3).",
+    "advisory_en": "Air quality in Electronic City is 'Satisfactory' (AQI 96), driven mainly by construction dust. General population can continue normal activity; sensitive groups should monitor symptoms.",
+    "advisory_local": "ನಿರ್ಮಾಣ ಧೂಳಿನಿಂದಾಗಿ ಗಾಳಿಯ ಗುಣಮಟ್ಟ ಹದಗೆಟ್ಟಿದೆ. ಮಾಸ್ಕ್ ಧರಿಸಿ ಮತ್ತು ಕಿಟಕಿಗಳನ್ನು ಮುಚ್ಚಿ.",
+    "zone": "Electronic City",
+    "aqi": 96,
+    "category": "Satisfactory",
+    "sensitive_sites": {
+      "schools": 3,
+      "hospitals": 1,
+      "elderly_homes": 0
+    }
+  },
+  {
+    "top_source": "vehicular_traffic",
+    "confidence": 0.59,
+    "rationale": "Medium traffic density is the dominant contributor given limited industrial proximity (15.0 km) and low construction activity.",
+    "advisory_en": "Air quality in Jayanagar is 'Satisfactory' (AQI 78), driven mainly by vehicular traffic. General population can continue normal activity; sensitive groups should monitor symptoms.",
+    "advisory_local": "ವಾಹನ ದಟ್ಟಣೆಯಿಂದಾಗಿ ಗಾಳಿಯ ಗುಣಮಟ್ಟ ಕಳಪೆಯಾಗಿದೆ. ಹೊರಾಂಗಣ ಚಟುವಟಿಕೆಗಳನ್ನು ಕಡಿಮೆ ಮಾಡಿ.",
+    "zone": "Jayanagar",
+    "aqi": 78,
+    "category": "Satisfactory",
+    "sensitive_sites": {
+      "schools": 6,
+      "hospitals": 3,
+      "elderly_homes": 2
+    }
+  },
+  {
+    "top_source": "industrial_emissions",
+    "confidence": 0.58,
+    "rationale": "Proximity to industrial stacks (1.1 km) combined with NE wind carrying emissions toward the ward is the likely driver.",
+    "advisory_en": "Air quality in Yeshwanthpur Rail Yard is 'Very Poor' (AQI 205), driven mainly by industrial emissions. Sensitive groups (children, elderly, respiratory patients) should avoid outdoor exposure and use masks outdoors.",
+    "advisory_local": "ಕೈಗಾರಿಕಾ ಹೊರಸೂಸುವಿಕೆಯಿಂದಾಗಿ ಗಾಳಿ ವಿಷಪೂರಿತವಾಗಿದೆ. ಸೂಕ್ಷ್ಮ ಗುಂಪುಗಳು ಹೊರಗೆ ಹೋಗುವುದನ್ನು ತಪ್ಪಿಸಿ.",
+    "zone": "Yeshwanthpur Rail Yard",
+    "aqi": 205,
+    "category": "Very Poor",
+    "sensitive_sites": {
+      "schools": 1,
+      "hospitals": 0,
+      "elderly_homes": 0
+    }
+  }
+]
