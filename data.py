@@ -14,6 +14,8 @@ ZONES = [
         "wind_speed_kmph": 8,
         "sensitive_sites": {"schools": 4, "hospitals": 1, "elderly_homes": 0},
         "language": "Kannada",
+        "lat": 12.9698,
+        "lon": 77.7500,
     },
     {
         "zone": "Peenya Industrial Area",
@@ -26,6 +28,8 @@ ZONES = [
         "wind_speed_kmph": 8,
         "sensitive_sites": {"schools": 2, "hospitals": 0, "elderly_homes": 1},
         "language": "Kannada",
+        "lat": 13.0280,
+        "lon": 77.5200,
     },
     {
         "zone": "Koramangala",
@@ -38,6 +42,8 @@ ZONES = [
         "wind_speed_kmph": 6,
         "sensitive_sites": {"schools": 5, "hospitals": 2, "elderly_homes": 1},
         "language": "Kannada",
+        "lat": 12.9352,
+        "lon": 77.6245,
     },
     {
         "zone": "Electronic City",
@@ -50,6 +56,8 @@ ZONES = [
         "wind_speed_kmph": 11,
         "sensitive_sites": {"schools": 3, "hospitals": 1, "elderly_homes": 0},
         "language": "Kannada",
+        "lat": 12.8452,
+        "lon": 77.6602,
     },
     {
         "zone": "Jayanagar",
@@ -62,6 +70,8 @@ ZONES = [
         "wind_speed_kmph": 11,
         "sensitive_sites": {"schools": 6, "hospitals": 3, "elderly_homes": 2},
         "language": "Kannada",
+        "lat": 12.9250,
+        "lon": 77.5938,
     },
     {
         "zone": "Yeshwanthpur Rail Yard",
@@ -74,5 +84,7 @@ ZONES = [
         "wind_speed_kmph": 8,
         "sensitive_sites": {"schools": 1, "hospitals": 0, "elderly_homes": 0},
         "language": "Kannada",
+        "lat": 13.0284,
+        "lon": 77.5540,
     },
 ]
