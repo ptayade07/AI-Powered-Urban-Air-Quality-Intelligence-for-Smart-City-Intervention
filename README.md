@@ -60,16 +60,31 @@ stack registries. The agent and dashboard layers are already source-agnostic
 — swapping the data source doesn't require touching the intelligence or
 presentation layers.
 
-## Run it
+## For judges — how to run this
+
+**Fastest path (zero setup, no Python needed):** just open `dashboard.html`
+in any browser. It already has the last agent run baked in — no server, no
+install, no internet required.
+
+**To see the agent run live** (regenerates `results.json` and re-bakes
+`dashboard.html` from fresh output):
 
 ```
-pip install anthropic   # optional — only needed for live LLM calls
-python agent.py          # writes results.json, prints to console
+python agent.py          # writes results.json, prints attribution/forecast/
+                          # enforcement/advisory output to console
 ```
 
-Without `ANTHROPIC_API_KEY` set, it runs entirely on the heuristic fallback
-— useful for offline demos and judged environments with no network/API
-access.
+Or double-click `run_demo.bat` (Windows) / run `./run_demo.sh` (Mac/Linux) to
+run the agent and open the dashboard in one step.
+
+No API key is required — it runs entirely on a transparent, auditable
+heuristic fallback by default. To see it reason with a live LLM instead:
+
+```
+pip install anthropic
+set ANTHROPIC_API_KEY=your-key-here     # PowerShell: $env:ANTHROPIC_API_KEY="..."
+python agent.py
+```
 
 ## What's still a simplification
 

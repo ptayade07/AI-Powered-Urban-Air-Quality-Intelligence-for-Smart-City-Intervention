@@ -66,6 +66,7 @@
   h1 { font-size: 22px; margin: 0 0 4px; }
   .subtitle { color: var(--text-secondary); font-size: 14px; margin: 0 0 24px; }
 
+  :root { scroll-behavior: smooth; }
   .panel {
     background: var(--surface-1);
     border: 1px solid var(--border);
@@ -73,6 +74,7 @@
     padding: 20px;
     margin-bottom: 20px;
     overflow-x: auto;
+    scroll-margin-top: 60px;
   }
   .panel h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .04em; color: var(--text-secondary); margin: 0 0 16px; }
 
@@ -156,59 +158,97 @@
   .queue-zone { font-size: 13.5px; font-weight: 600; }
   .queue-action { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
   .queue-score { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; padding: 3px 9px; border-radius: 999px; background: var(--page); border: 1px solid var(--border); white-space: nowrap; }
+
+  /* Polish: panel elevation + hover */
+  .panel { box-shadow: 0 1px 2px rgba(11,11,11,0.04); transition: box-shadow .15s ease; }
+  .panel:hover { box-shadow: 0 2px 8px rgba(11,11,11,0.07); }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) .panel { box-shadow: 0 1px 2px rgba(0,0,0,0.3); }
+    :root:where(:not([data-theme="light"])) .panel:hover { box-shadow: 0 2px 10px rgba(0,0,0,0.45); }
+  }
+  :root[data-theme="dark"] .panel { box-shadow: 0 1px 2px rgba(0,0,0,0.3); }
+  :root[data-theme="dark"] .panel:hover { box-shadow: 0 2px 10px rgba(0,0,0,0.45); }
+  .card, .spark-card, .box { transition: box-shadow .15s ease, transform .15s ease; }
+  .card:hover, .spark-card:hover { box-shadow: 0 2px 8px rgba(11,11,11,0.08); transform: translateY(-1px); }
+
+  /* Hero stat strip */
+  .hero { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 20px; }
+  .hero-tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .hero-value { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .hero-label { font-size: 10.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; margin-top: 4px; }
+  @media (max-width: 720px) { .hero { grid-template-columns: repeat(2, 1fr); } }
+
+  /* Sticky quick-nav */
+  .quicknav { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: 4px; background: var(--page); padding: 10px 0; margin-bottom: 4px; border-bottom: 1px solid var(--gridline); }
+  .quicknav a { font-size: 11.5px; font-weight: 600; color: var(--text-secondary); text-decoration: none; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border); white-space: nowrap; }
+  .quicknav a:hover { color: var(--text-primary); background: var(--surface-1); }
 </style>
 
 <div class="viz-root">
   <div class="wrap">
     <h1>Urban Air Quality Intelligence — Ward Dashboard</h1>
     <p class="subtitle">Synthetic demo data · Bengaluru, Chennai &amp; Delhi · Source attribution + forecasting + citizen advisory agent (heuristic fallback; swaps to live LLM with ANTHROPIC_API_KEY)</p>
-    <div class="note" style="margin:-14px 0 24px">Ward-level map, severity chart, forecast, and advisory cards below focus on <strong>Bengaluru</strong> for spatial detail. Enforcement queue, city comparison, and full table cover all three cities.</div>
 
-    <div class="panel">
+    <div class="hero" id="hero-stats"></div>
+
+    <nav class="quicknav">
+      <a href="#map">Map</a>
+      <a href="#severity">Severity</a>
+      <a href="#advisory">Advisory</a>
+      <a href="#forecast">Forecast</a>
+      <a href="#enforcement">Enforcement</a>
+      <a href="#cities">Cities</a>
+      <a href="#channels">Channels</a>
+      <a href="#table">Table</a>
+    </nav>
+
+    <div class="note" style="margin:16px 0 24px">Ward-level map, severity chart, forecast, and advisory cards below focus on <strong>Bengaluru</strong> for spatial detail. Enforcement queue, city comparison, and full table cover all three cities.</div>
+
+    <div class="panel" id="map">
       <h2>Geospatial Pollution Attribution Map</h2>
       <div class="map-wrap"><svg class="map-svg" id="map-svg" viewBox="0 0 400 300"></svg></div>
       <div class="map-legend" id="map-legend"></div>
       <div class="note">Ward position = real lat/lon (linear-projected). Dot fill = severity, ring = attributed source. Numbers show current AQI.</div>
     </div>
 
-    <div class="panel">
+    <div class="panel" id="severity">
       <h2>AQI by Ward</h2>
       <div id="bar-chart"></div>
       <div class="note">Bars colored by severity status (good → critical). Values are current-hour AQI.</div>
     </div>
 
-    <div class="panel">
+    <div class="panel" id="advisory">
       <h2>Source Attribution &amp; Citizen Advisory</h2>
       <div class="grid" id="card-grid"></div>
       <div class="legend" id="source-legend"></div>
     </div>
 
-    <div class="panel">
+    <div class="panel" id="forecast">
       <h2>24h Hyperlocal AQI Forecast</h2>
       <div class="forecast-grid" id="forecast-grid"></div>
       <div class="note">Heuristic diurnal-loading model (rush-hour peaks, wind-driven dispersion, night-time inversion bump near industrial sources) — prototype stand-in for full atmospheric dispersion modelling.</div>
     </div>
 
-    <div class="panel">
+    <div class="panel" id="enforcement">
       <h2>Enforcement Priority Queue <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--text-muted)">— all cities</span></h2>
       <div id="queue-list"></div>
       <div class="note">Ranked by severity × source-attribution confidence × sensitive-population density (schools, hospitals, elderly homes), across all monitored wards nationwide.</div>
     </div>
 
-    <div class="panel">
+    <div class="panel" id="cities">
       <h2>Multi-City Comparative Intelligence</h2>
       <div id="city-bar-chart"></div>
       <div class="grid" id="city-cards" style="margin-top:16px"></div>
       <div class="note">Compares intervention priority and dominant pollution driver across metros — lets a city administrator see whether their profile matches a comparable city's, and what worked there.</div>
     </div>
 
-    <div class="panel">
+    <div class="panel" id="channels">
       <h2>Citizen Health Risk Advisory — Multi-Channel</h2>
       <div class="grid" id="advisory-channels"></div>
       <div class="note">Highest-priority ward per city. Same underlying risk assessment, rendered per channel — mobile push, public display board, and an IVR call script — in English and the local regional language.</div>
     </div>
 
-    <div class="panel">
+    <div class="panel" id="table">
       <h2>Full Data (table view)</h2>
       <div style="overflow-x:auto">
         <table id="data-table">
@@ -1058,6 +1098,25 @@ const DATA = {
 const ALL_RESULTS = DATA.wards;
 const CITY_SUMMARY = DATA.cities;
 const RESULTS = ALL_RESULTS.filter(r => r.city === "Bengaluru"); // ward-level detail panels below focus here
+
+// --- Hero stat strip ---
+const heroStats = document.getElementById("hero-stats");
+const worstWard = [...ALL_RESULTS].sort((a, b) => b.aqi - a.aqi)[0];
+const topPriority = [...ALL_RESULTS].sort((a, b) => (a.priority_rank||99) - (b.priority_rank||99))[0];
+const avgConfidence = Math.round(100 * ALL_RESULTS.reduce((s, r) => s + r.confidence, 0) / ALL_RESULTS.length);
+const heroTiles = [
+  { value: CITY_SUMMARY.length, label: "Cities monitored" },
+  { value: ALL_RESULTS.length, label: "Wards analyzed" },
+  { value: `${worstWard.aqi}`, label: `Worst AQI — ${worstWard.zone}` },
+  { value: `#${topPriority.priority_rank}`, label: `Top priority — ${topPriority.zone}` },
+  { value: `${avgConfidence}%`, label: "Avg attribution confidence" },
+];
+heroTiles.forEach(t => {
+  const tile = document.createElement("div");
+  tile.className = "hero-tile";
+  tile.innerHTML = `<div class="hero-value">${t.value}</div><div class="hero-label">${t.label}</div>`;
+  heroStats.appendChild(tile);
+});
 
 const SOURCE_META = {
   vehicular_traffic:        { label: "Vehicular traffic",     cls: "src-vehicular_traffic",     var: "--src-traffic" },
