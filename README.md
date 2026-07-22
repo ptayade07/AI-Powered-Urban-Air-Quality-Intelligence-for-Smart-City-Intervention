@@ -28,23 +28,41 @@ Delhi):
    IVR call script), in English + the city's regional language (Kannada /
    Tamil / Hindi).
 
-## Architecture
+## Architecture: a real 5-agent pipeline
 
-See `architecture.html` for the full visual diagram. Summary:
+See `architecture.html` for the full visual diagram. This isn't one script
+with helper functions — it's 5 separately-defined agents, each with a single
+responsibility and a narrow input/output contract, coordinated by an
+explicit orchestrator:
+
+```
+agents/attribution_agent.py    SourceAttributionAgent
+                                in: raw ward dict -> out: top_source, confidence, rationale
+                                (calls an LLM if ANTHROPIC_API_KEY is set, else a rule-based scorer)
+
+agents/forecast_agent.py       ForecastAgent
+                                in: raw ward dict -> out: forecast_24h, forecast_peak(+hour)
+
+agents/enforcement_agent.py    EnforcementAgent
+                                in: attribution output -> out: priority_score, recommended_action
+
+agents/advisory_agent.py       CitizenAdvisoryAgent
+                                in: attribution + forecast output -> out: advisory_en/local,
+                                    citizen_channels (mobile push / public display / IVR script)
+
+agents/city_intelligence_agent.py  CityIntelligenceAgent
+                                in: all ward results for one city -> out: city-level comparison
+
+orchestrator.py                AQIIntelligenceOrchestrator — runs the 4 per-ward agents in
+                                sequence for every ward, ranks the combined output, then runs
+                                CityIntelligenceAgent once per city
+```
 
 ```
 data.py (CITIES: Bengaluru/Chennai/Delhi wards)
       |
       v
-agent.py
-  - analyze_zone()        -> LLM (if ANTHROPIC_API_KEY set) or heuristic_attribution()
-  - forecast_zone()        -> 24h diurnal AQI curve
-  - enforcement_priority() -> priority score + recommended action
-  - multi_channel_advisory() -> mobile/public-display/IVR text, peak-aware
-  - city_summary()          -> per-city aggregate + dominant source
-      |
-      v
-results.json  { "wards": [...per-ward...], "cities": [...per-city...] }
+orchestrator.py  ->  results.json  { "wards": [...], "cities": [...] }
       |
       v
 dashboard.html
@@ -54,10 +72,21 @@ dashboard.html
     cards, full data table
 ```
 
+Downstream agents only ever consume fields upstream agents produced — e.g.
+`EnforcementAgent` never touches raw wind/traffic data, only what
+`SourceAttributionAgent` already output. That's what makes each agent
+independently swappable: `ForecastAgent` could be replaced by a real
+dispersion model without changing the other four. Honest caveat: each hop
+is an in-process call, not agents deployed as independent services — it's a
+sequential pipeline multi-agent architecture, not autonomous agents
+negotiating with each other. Only `SourceAttributionAgent` currently calls
+an LLM; `CitizenAdvisoryAgent` could reasonably do the same for more natural
+phrasing per channel — left as a template for now.
+
 In production, `data.py` would be replaced by live CAAQMS station feeds,
 traffic APIs, municipal construction-permit registries, and industrial
-stack registries. The agent and dashboard layers are already source-agnostic
-— swapping the data source doesn't require touching the intelligence or
+stack registries. The agents and dashboard are already source-agnostic —
+swapping the data source doesn't require touching the intelligence or
 presentation layers.
 
 ## For judges — how to run this
