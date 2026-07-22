@@ -1,0 +1,183 @@
+<title>Urban Air Quality Intelligence — Architecture</title>
+<style>
+  .viz-root {
+    color-scheme: light;
+    --surface-1:      #fcfcfb;
+    --page:           #f9f9f7;
+    --text-primary:   #0b0b0b;
+    --text-secondary: #52514e;
+    --text-muted:     #898781;
+    --gridline:       #e1e0d9;
+    --border:         rgba(11,11,11,0.10);
+    --l-data:         #2a78d6;
+    --l-agent:        #eb6834;
+    --l-intel:        #1baf7a;
+    --l-present:      #4a3aa7;
+    --l-consumer:     #eda100;
+    --arrow:          #898781;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) .viz-root {
+      color-scheme: dark;
+      --surface-1:      #1a1a19;
+      --page:           #0d0d0d;
+      --text-primary:   #ffffff;
+      --text-secondary: #c3c2b7;
+      --text-muted:     #898781;
+      --gridline:       #2c2c2a;
+      --border:         rgba(255,255,255,0.10);
+      --l-data:         #3987e5;
+      --l-agent:        #d95926;
+      --l-intel:        #199e70;
+      --l-present:      #9085e9;
+      --l-consumer:     #c98500;
+      --arrow:          #898781;
+    }
+  }
+  :root[data-theme="dark"] .viz-root {
+    color-scheme: dark;
+    --surface-1:      #1a1a19;
+    --page:           #0d0d0d;
+    --text-primary:   #ffffff;
+    --text-secondary: #c3c2b7;
+    --text-muted:     #898781;
+    --gridline:       #2c2c2a;
+    --border:         rgba(255,255,255,0.10);
+    --l-data:         #3987e5;
+    --l-agent:        #d95926;
+    --l-intel:        #199e70;
+    --l-present:      #9085e9;
+    --l-consumer:     #c98500;
+    --arrow:          #898781;
+  }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  .viz-root {
+    background: var(--page);
+    color: var(--text-primary);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    padding: 28px 20px 60px;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .subtitle { color: var(--text-secondary); font-size: 14px; margin: 0 0 24px; }
+
+  .layer {
+    margin-bottom: 6px;
+  }
+  .layer-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .layer-dot { width: 9px; height: 9px; border-radius: 3px; flex: none; }
+  .row { display: grid; gap: 10px; }
+  .row.cols-6 { grid-template-columns: repeat(6, 1fr); }
+  .row.cols-4 { grid-template-columns: repeat(4, 1fr); }
+  .row.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .row.cols-2 { grid-template-columns: repeat(2, 1fr); }
+  .row.cols-1 { grid-template-columns: 1fr; }
+
+  .box {
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent, var(--text-muted));
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+  }
+  .box .t { font-weight: 600; margin-bottom: 2px; }
+  .box .s { font-size: 11px; color: var(--text-secondary); line-height: 1.35; }
+  .box .tag { display: inline-block; font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; padding: 1px 6px; border-radius: 999px; margin-top: 6px; background: var(--page); border: 1px solid var(--border); color: var(--text-muted); }
+  .box.dashed { border-style: dashed; opacity: 0.72; }
+
+  .arrow-row { display: flex; justify-content: center; padding: 6px 0; }
+  .arrow-row svg { display: block; }
+
+  .flow-note { text-align: center; font-size: 11px; color: var(--text-muted); margin: -2px 0 10px; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 12px; color: var(--text-secondary); margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--gridline); }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-swatch { width: 10px; height: 10px; border-radius: 3px; }
+  .legend-note { font-size: 11.5px; color: var(--text-muted); margin-top: 8px; }
+</style>
+
+<div class="viz-root">
+  <div class="wrap">
+    <h1>Urban Air Quality Intelligence — System Architecture</h1>
+    <p class="subtitle">Data sources → intelligence agents → decision surfaces. Solid boxes are built in the current prototype; dashed boxes are the production-scale extension points.</p>
+
+    <div class="layer">
+      <div class="layer-label"><span class="layer-dot" style="background:var(--l-data)"></span>Data Sources</div>
+      <div class="row cols-6">
+        <div class="box" style="--accent:var(--l-data)"><div class="t">CAAQMS Stations</div><div class="s">Real-time AQI / PM2.5</div><div class="tag">Synthetic today</div></div>
+        <div class="box" style="--accent:var(--l-data)"><div class="t">Traffic Density</div><div class="s">Congestion by ward</div><div class="tag">Synthetic today</div></div>
+        <div class="box" style="--accent:var(--l-data)"><div class="t">Construction Permits</div><div class="s">Municipal registry</div><div class="tag">Synthetic today</div></div>
+        <div class="box" style="--accent:var(--l-data)"><div class="t">Industrial Stacks</div><div class="s">Proximity + emission class</div><div class="tag">Synthetic today</div></div>
+        <div class="box" style="--accent:var(--l-data)"><div class="t">Meteorology</div><div class="s">Wind dir / speed</div><div class="tag">Synthetic today</div></div>
+        <div class="box dashed" style="--accent:var(--l-data)"><div class="t">Satellite (Sentinel/MODIS)</div><div class="s">Thermal anomalies, land use</div><div class="tag">Not built</div></div>
+      </div>
+    </div>
+
+    <div class="arrow-row"><svg width="24" height="26" viewBox="0 0 24 26"><path d="M12 0 V18 M4 12 L12 20 L20 12" stroke="var(--arrow)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+
+    <div class="layer">
+      <div class="layer-label"><span class="layer-dot" style="background:var(--l-agent)"></span>Ingestion &amp; Reasoning Layer <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--text-muted)">— data.py + agent.py</span></div>
+      <div class="row cols-2">
+        <div class="box" style="--accent:var(--l-agent)"><div class="t">Ward Feature Builder</div><div class="s">Normalizes all sources into one per-ward record (AQI, PM2.5, traffic, permits, stack proximity, wind, sensitive sites, lat/lon).</div></div>
+        <div class="box" style="--accent:var(--l-agent)"><div class="t">Reasoning Engine</div><div class="s">Anthropic LLM call when <code>ANTHROPIC_API_KEY</code> is set → structured JSON attribution. Falls back to a transparent, auditable rule-based scorer when it isn't — zero-setup demo path.</div></div>
+      </div>
+    </div>
+
+    <div class="arrow-row"><svg width="24" height="26" viewBox="0 0 24 26"><path d="M12 0 V18 M4 12 L12 20 L20 12" stroke="var(--arrow)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+
+    <div class="layer">
+      <div class="layer-label"><span class="layer-dot" style="background:var(--l-intel)"></span>Intelligence Outputs</div>
+      <div class="row cols-4">
+        <div class="box" style="--accent:var(--l-intel)"><div class="t">Source Attribution</div><div class="s">Top pollution source + confidence + rationale, per ward</div></div>
+        <div class="box" style="--accent:var(--l-intel)"><div class="t">24h Forecast</div><div class="s">Diurnal-loading model, wind-adjusted, per-ward hourly curve</div></div>
+        <div class="box" style="--accent:var(--l-intel)"><div class="t">Enforcement Priority</div><div class="s">Severity × confidence × sensitive-population score, ranked</div></div>
+        <div class="box" style="--accent:var(--l-intel)"><div class="t">Citizen Advisory</div><div class="s">Plain-language health guidance, English + regional language</div></div>
+      </div>
+      <div class="flow-note">all four share one output contract → <code>results.json</code></div>
+    </div>
+
+    <div class="arrow-row"><svg width="24" height="26" viewBox="0 0 24 26"><path d="M12 0 V18 M4 12 L12 20 L20 12" stroke="var(--arrow)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+
+    <div class="layer">
+      <div class="layer-label"><span class="layer-dot" style="background:var(--l-present)"></span>Presentation — dashboard.html</div>
+      <div class="row cols-4">
+        <div class="box" style="--accent:var(--l-present)"><div class="t">Geospatial Map</div><div class="s">Lat/lon ward plot, severity fill, source ring</div></div>
+        <div class="box" style="--accent:var(--l-present)"><div class="t">Severity &amp; Forecast Charts</div><div class="s">AQI bars, 24h sparklines</div></div>
+        <div class="box" style="--accent:var(--l-present)"><div class="t">Advisory Cards</div><div class="s">Bilingual, per-ward</div></div>
+        <div class="box" style="--accent:var(--l-present)"><div class="t">Data Table</div><div class="s">Full accessible view</div></div>
+      </div>
+    </div>
+
+    <div class="arrow-row"><svg width="24" height="26" viewBox="0 0 24 26"><path d="M12 0 V18 M4 12 L12 20 L20 12" stroke="var(--arrow)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+
+    <div class="layer">
+      <div class="layer-label"><span class="layer-dot" style="background:var(--l-consumer)"></span>Decision Makers</div>
+      <div class="row cols-3">
+        <div class="box" style="--accent:var(--l-consumer)"><div class="t">City Administrators</div><div class="s">Ward-level situational awareness, cross-ward comparison</div></div>
+        <div class="box" style="--accent:var(--l-consumer)"><div class="t">Enforcement Teams</div><div class="s">Ranked inspection queue with recommended action per ward</div></div>
+        <div class="box dashed" style="--accent:var(--l-consumer)"><div class="t">Citizens (mobile / IVR / public display)</div><div class="s">Personalised advisory push</div><div class="tag">Not built — web dashboard only, today</div></div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <div class="legend-item"><span class="legend-swatch" style="background:var(--l-data)"></span>Data</div>
+      <div class="legend-item"><span class="legend-swatch" style="background:var(--l-agent)"></span>Agent</div>
+      <div class="legend-item"><span class="legend-swatch" style="background:var(--l-intel)"></span>Intelligence</div>
+      <div class="legend-item"><span class="legend-swatch" style="background:var(--l-present)"></span>Presentation</div>
+      <div class="legend-item"><span class="legend-swatch" style="background:var(--l-consumer)"></span>Consumer</div>
+    </div>
+    <div class="legend-note">Solid border = implemented in the current prototype. Dashed + "Not built" tag = production extension point, explicitly out of scope for the 1-hour build.</div>
+  </div>
+</div>
