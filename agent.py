@@ -17,7 +17,7 @@ import json
 import os
 import sys
 
-from data import ZONES
+from data import CITIES, ZONES
 
 AQI_CATEGORY_BANDS = [
     (0, 50, "Good"),
@@ -85,7 +85,19 @@ LOCAL_PHRASES = {
         "construction_dust": "ನಿರ್ಮಾಣ ಧೂಳಿನಿಂದಾಗಿ ಗಾಳಿಯ ಗುಣಮಟ್ಟ ಹದಗೆಟ್ಟಿದೆ. ಮಾಸ್ಕ್ ಧರಿಸಿ ಮತ್ತು ಕಿಟಕಿಗಳನ್ನು ಮುಚ್ಚಿ.",
         "industrial_emissions": "ಕೈಗಾರಿಕಾ ಹೊರಸೂಸುವಿಕೆಯಿಂದಾಗಿ ಗಾಳಿ ವಿಷಪೂರಿತವಾಗಿದೆ. ಸೂಕ್ಷ್ಮ ಗುಂಪುಗಳು ಹೊರಗೆ ಹೋಗುವುದನ್ನು ತಪ್ಪಿಸಿ.",
         "mixed_regional_transport": "ಪ್ರಾದೇಶಿಕ ಮಾಲಿನ್ಯ ಮತ್ತು ಸ್ಥಳೀಯ ಮೂಲಗಳ ಮಿಶ್ರಣದಿಂದ ಗಾಳಿ ಕಳಪೆಯಾಗಿದೆ. ಎಚ್ಚರಿಕೆಯಿಂದಿರಿ.",
-    }
+    },
+    "Tamil": {
+        "vehicular_traffic": "வாகன நெரிசலால் காற்றின் தரம் மோசமடைந்துள்ளது. வெளியே செல்வதை குறைக்கவும்.",
+        "construction_dust": "கட்டுமான தூசியால் காற்றின் தரம் பாதிக்கப்பட்டுள்ளது. முகக்கவசம் அணியவும், ஜன்னல்களை மூடவும்.",
+        "industrial_emissions": "தொழிற்சாலை உமிழ்வால் காற்று விஷமயமாக உள்ளது. குழந்தைகள், முதியோர் வெளியே செல்வதை தவிர்க்கவும்.",
+        "mixed_regional_transport": "பிராந்திய மாசு மற்றும் உள்ளூர் ஆதாரங்களின் கலவையால் காற்று மோசமாக உள்ளது. எச்சரிக்கையாக இருங்கள்.",
+    },
+    "Hindi": {
+        "vehicular_traffic": "वाहनों की भीड़भाड़ के कारण हवा की गुणवत्ता खराब है। बाहर जाना कम करें।",
+        "construction_dust": "निर्माण धूल के कारण हवा की गुणवत्ता बिगड़ गई है। मास्क पहनें और खिड़कियां बंद रखें।",
+        "industrial_emissions": "औद्योगिक उत्सर्जन के कारण हवा जहरीली हो गई है। संवेदनशील समूह बाहर जाने से बचें।",
+        "mixed_regional_transport": "क्षेत्रीय प्रदूषण और स्थानीय स्रोतों के मिश्रण से हवा खराब है। सतर्क रहें।",
+    },
 }
 
 
@@ -140,9 +152,11 @@ def analyze_zone(zone: dict) -> dict:
     else:
         result = heuristic_attribution(zone)
     result["zone"] = zone["zone"]
+    result["city"] = zone["city"]
     result["aqi"] = zone["aqi"]
     result["category"] = aqi_category(zone["aqi"])
     result["sensitive_sites"] = zone["sensitive_sites"]
+    result["language"] = zone["language"]
     result["lat"] = zone["lat"]
     result["lon"] = zone["lon"]
     return result
@@ -206,6 +220,54 @@ def enforcement_priority(result: dict) -> dict:
     }
 
 
+# --- Citizen Health Risk Advisory System -------------------------------------
+# Extends the base attribution advisory into a full advisory *system*: risk is
+# framed against the forecast peak (not just the current reading), and the
+# same underlying message is rendered for three real citizen-facing channels,
+# each with the format the problem statement names explicitly.
+
+def multi_channel_advisory(result: dict) -> dict:
+    peak = max(result["forecast_24h"])
+    peak_hour = result["forecast_24h"].index(peak)
+    result["forecast_peak"] = peak
+    result["forecast_peak_hour"] = peak_hour
+
+    zone, aqi, category = result["zone"], result["aqi"], result["category"]
+    peak_note = f"Expected to peak around {peak} AQI near {peak_hour:02d}:00."
+
+    return {
+        "mobile_push": f"[Air Quality Alert] {zone}: AQI {aqi} ({category}) now. {peak_note}",
+        "public_display": f"{zone} — AQI {aqi} ({category}) | 24h peak {peak}",
+        "ivr_script_en": (
+            f"This is an automated air quality advisory for {zone}. "
+            f"Current air quality index is {aqi}, classified as {category}. {peak_note} "
+            f"{result['advisory_en']}"
+        ),
+        "ivr_script_local": result["advisory_local"],
+    }
+
+
+def city_summary(city_name: str, city_results: list[dict]) -> dict:
+    n = len(city_results)
+    avg_aqi = round(sum(r["aqi"] for r in city_results) / n, 1)
+    avg_confidence = round(sum(r["confidence"] for r in city_results) / n, 2)
+    source_counts: dict[str, int] = {}
+    for r in city_results:
+        source_counts[r["top_source"]] = source_counts.get(r["top_source"], 0) + 1
+    dominant_source = max(source_counts, key=source_counts.get)
+    worst = max(city_results, key=lambda r: r["aqi"])
+    return {
+        "city": city_name,
+        "wards_monitored": n,
+        "avg_aqi": avg_aqi,
+        "avg_confidence": avg_confidence,
+        "dominant_source": dominant_source,
+        "source_breakdown": source_counts,
+        "worst_ward": worst["zone"],
+        "worst_ward_aqi": worst["aqi"],
+    }
+
+
 def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -216,15 +278,28 @@ def main():
     for r in results:
         r["forecast_24h"] = forecast_zone(zone_by_name[r["zone"]])
         r.update(enforcement_priority(r))
+        r["citizen_channels"] = multi_channel_advisory(r)
 
     results.sort(key=lambda r: r["priority_score"], reverse=True)
     for i, r in enumerate(results, start=1):
         r["priority_rank"] = i
 
-    print(json.dumps(results, indent=2, ensure_ascii=False))
+    cities = []
+    for city_name in CITIES:
+        city_results = [r for r in results if r["city"] == city_name]
+        cities.append(city_summary(city_name, city_results))
+    cities.sort(key=lambda c: c["avg_aqi"], reverse=True)
+
+    output = {"wards": results, "cities": cities}
+
+    print(json.dumps(output, indent=2, ensure_ascii=False))
     with open("results.json", "w", encoding="utf-8") as f:
-        json.dump(results, f, indent=2, ensure_ascii=False)
-    print(f"\nWrote {len(results)} zone results (with forecast + enforcement priority) to results.json", file=sys.stderr)
+        json.dump(output, f, indent=2, ensure_ascii=False)
+    print(
+        f"\nWrote {len(results)} ward results across {len(cities)} cities "
+        f"(forecast + enforcement priority + multi-channel advisory) to results.json",
+        file=sys.stderr,
+    )
 
 
 if __name__ == "__main__":
