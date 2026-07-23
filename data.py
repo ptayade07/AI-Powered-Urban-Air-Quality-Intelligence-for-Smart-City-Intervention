@@ -110,6 +110,54 @@ CITIES = {
             "language": "Hindi", "lat": 28.5921, "lon": 77.0460,
         },
     ],
+    "Mumbai": [
+        {
+            "zone": "Andheri", "city": "Mumbai", "aqi": 142, "pm25": 88,
+            "traffic_density": "high", "construction_permits_active": 5,
+            "industrial_proximity_km": 4.5, "wind_dir": "SW", "wind_speed_kmph": 13,
+            "sensitive_sites": {"schools": 4, "hospitals": 1, "elderly_homes": 1},
+            "language": "Marathi", "lat": 19.1136, "lon": 72.8697,
+        },
+        {
+            "zone": "Worli", "city": "Mumbai", "aqi": 98, "pm25": 52,
+            "traffic_density": "high", "construction_permits_active": 2,
+            "industrial_proximity_km": 10.0, "wind_dir": "SW", "wind_speed_kmph": 15,
+            "sensitive_sites": {"schools": 2, "hospitals": 2, "elderly_homes": 0},
+            "language": "Marathi", "lat": 19.0176, "lon": 72.8162,
+        },
+    ],
+    "Kolkata": [
+        {
+            "zone": "Howrah", "city": "Kolkata", "aqi": 205, "pm25": 145,
+            "traffic_density": "medium", "construction_permits_active": 3,
+            "industrial_proximity_km": 1.2, "wind_dir": "NE", "wind_speed_kmph": 7,
+            "sensitive_sites": {"schools": 3, "hospitals": 1, "elderly_homes": 1},
+            "language": "Bengali", "lat": 22.5958, "lon": 88.2636,
+        },
+        {
+            "zone": "Park Street", "city": "Kolkata", "aqi": 156, "pm25": 98,
+            "traffic_density": "high", "construction_permits_active": 4,
+            "industrial_proximity_km": 9.0, "wind_dir": "NE", "wind_speed_kmph": 8,
+            "sensitive_sites": {"schools": 4, "hospitals": 2, "elderly_homes": 1},
+            "language": "Bengali", "lat": 22.5535, "lon": 88.3512,
+        },
+    ],
+    "Hyderabad": [
+        {
+            "zone": "Patancheru", "city": "Hyderabad", "aqi": 188, "pm25": 126,
+            "traffic_density": "low", "construction_permits_active": 1,
+            "industrial_proximity_km": 0.8, "wind_dir": "NE", "wind_speed_kmph": 9,
+            "sensitive_sites": {"schools": 1, "hospitals": 0, "elderly_homes": 0},
+            "language": "Telugu", "lat": 17.5325, "lon": 78.2667,
+        },
+        {
+            "zone": "Hitech City", "city": "Hyderabad", "aqi": 92, "pm25": 46,
+            "traffic_density": "high", "construction_permits_active": 7,
+            "industrial_proximity_km": 12.0, "wind_dir": "NE", "wind_speed_kmph": 10,
+            "sensitive_sites": {"schools": 3, "hospitals": 1, "elderly_homes": 0},
+            "language": "Telugu", "lat": 17.4435, "lon": 78.3772,
+        },
+    ],
 }
 
 # Flat list of every ward across every city, for the analysis pipeline.

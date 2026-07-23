@@ -59,12 +59,22 @@ def main():
     attribution_agent = SourceAttributionAgent()
     forecast_agent = ForecastAgent()
 
+    # real_diurnal_reference.json only covers the 3 cities it was derived
+    # for (Bengaluru/Chennai/Delhi) — regenerating it for every city data.py
+    # adds is future work (see module docstring for how), so cities without
+    # a reference shape are skipped here rather than silently mismatched.
     by_city: dict[str, list[list[float]]] = {c: [] for c in real}
+    skipped = set()
     for zone in ZONES:
+        if zone["city"] not in by_city:
+            skipped.add(zone["city"])
+            continue
         top_source = attribution_agent.heuristic_attribution(zone)["top_source"]
         curve = forecast_agent.run(zone, top_source=top_source)["forecast_24h"]
         mean = sum(curve) / 24
         by_city[zone["city"]].append([v / mean for v in curve])
+    if skipped:
+        print(f"(skipping {', '.join(sorted(skipped))} — no real-data reference shape yet)\n")
 
     print(f"{'City':<12} {'r (shape corr)':<16} {'norm. RMSE':<12} {'persistence RMSE (real, AQI pts)':<32}")
     print("-" * 75)

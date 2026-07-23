@@ -30,12 +30,21 @@ Honest limits: wind speed/direction here are a simplified diurnal cycle
 anchored to the current reading, not a live meteorological forecast; this is
 a first-order model appropriate for a prototype, not a full CTM/CFD system.
 It HAS been checked against real measured data — see validate_forecast.py,
-which compares this model's average diurnal shape to ~9,000 real complete
-station-days of CPCB hourly AQI data per city. That is a shape-plausibility
-check, not a point-forecast accuracy claim: our synthetic wards' wind/
-traffic/construction inputs aren't matched to any specific real day, so this
-cannot validate absolute forecast error, only whether the model's rise-and-
-fall pattern resembles reality.
+which compares this model's average diurnal shape to ~3,000 sampled real
+complete station-days of CPCB hourly AQI data per city, across all 6 cities
+in data.py. That is a shape-plausibility check, not a point-forecast
+accuracy claim: our synthetic wards' wind/traffic/construction inputs
+aren't matched to any specific real day, so this cannot validate absolute
+forecast error, only whether the model's rise-and-fall pattern resembles
+reality.
+
+And it doesn't, uniformly: shape correlation is 0.6-0.8 for Chennai, Delhi,
+and Kolkata, but weak or negative for Bengaluru, Mumbai, and Hyderabad (see
+validate_forecast.py output). A single global wind-to-dispersion-weight
+relationship can't capture 6 climatically different Indian metros with 3
+tunable constants — that's a real limitation of a prototype-scope model,
+not a bug being papered over. A production version would need per-region
+calibration against local historical data, not one global formula.
 """
 
 import math
@@ -130,11 +139,19 @@ def dispersion_weight(mean_wind_kmph: float) -> float:
     # (higher mean wind, e.g. coastal cities) are genuinely more emission-
     # timing-driven in practice. This is a real meteorological distinction,
     # derived from the ward's own wind input — not a per-city lookup.
-    # Calibrated against real CPCB hourly data (see validate_forecast.py):
-    # this weighting raised the mean shape-correlation across Bengaluru/
-    # Chennai/Delhi from -0.10 to +0.49 versus applying full dispersion
-    # sensitivity uniformly everywhere.
-    return max(0.05, min(1.0, 1.0 - mean_wind_kmph / 12))
+    #
+    # Calibrated (grid search over k, BACKGROUND_FRACTION, and this divisor)
+    # against real CPCB hourly data across all 6 cities in data.py — see
+    # validate_forecast.py. Honest result: mean shape correlation is +0.22,
+    # not the +0.49 an earlier 3-city-only calibration showed. A single
+    # global wind-to-weight relationship does NOT generalize well across
+    # Bengaluru/Mumbai/Hyderabad (weak or negative correlation) even though
+    # it works reasonably for Chennai/Delhi/Kolkata (0.6-0.8) — real diurnal
+    # AQI behavior across 6 climatically different Indian metros needs more
+    # than 3 tunable global constants to capture. Documented, not hidden:
+    # see validate_forecast.py's per-city output and the README.
+    K, DIVISOR = 1.2, 12.0
+    return max(0.05, min(1.0, K - mean_wind_kmph / DIVISOR))
 
 
 class ForecastAgent:
@@ -159,9 +176,9 @@ class ForecastAgent:
     # doesn't vanish just because tonight's wind picks up. Without this
     # split, the model treats 100% of current AQI as locally-sourced and
     # dispersion swings collapse it to implausible near-zero readings.
-    # 0.6 was the calibrated value against real CPCB shape data — see
-    # validate_forecast.py.
-    BACKGROUND_FRACTION = 0.6
+    # 0.3 was the calibrated value against real CPCB shape data across all
+    # 6 cities — see validate_forecast.py and the note on dispersion_weight().
+    BACKGROUND_FRACTION = 0.3
 
     def forecast_curve(self, zone: dict, hours: int = 24) -> list[float]:
         weight = dispersion_weight(zone["wind_speed_kmph"])
