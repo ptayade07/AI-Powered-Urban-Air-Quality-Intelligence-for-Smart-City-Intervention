@@ -116,4 +116,6 @@ Return ONLY valid JSON with keys:
             "language": zone["language"],
             "lat": zone["lat"],
             "lon": zone["lon"],
+            "data_source": zone.get("data_source", "synthetic"),
+            "live_station": zone.get("live_station"),
         }

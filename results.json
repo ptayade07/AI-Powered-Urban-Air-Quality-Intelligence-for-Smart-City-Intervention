@@ -16,6 +16,8 @@
       "language": "Hindi",
       "lat": 28.5921,
       "lon": 77.046,
+      "data_source": "synthetic",
+      "live_station": null,
       "forecast_24h": [
         168,
         172,
@@ -72,6 +74,8 @@
       "language": "Kannada",
       "lat": 13.028,
       "lon": 77.52,
+      "data_source": "synthetic",
+      "live_station": null,
       "forecast_24h": [
         241,
         246,
@@ -128,6 +132,8 @@
       "language": "Bengali",
       "lat": 22.5958,
       "lon": 88.2636,
+      "data_source": "synthetic",
+      "live_station": null,
       "forecast_24h": [
         205,
         210,
@@ -184,6 +190,8 @@
       "language": "Kannada",
       "lat": 12.9352,
       "lon": 77.6245,
+      "data_source": "synthetic",
+      "live_station": null,
       "forecast_24h": [
         141,
         126,
@@ -240,6 +248,8 @@
       "language": "Tamil",
       "lat": 13.1667,
       "lon": 80.2667,
+      "data_source": "synthetic",
+      "live_station": null,
       "forecast_24h": [
         198,
         201,
@@ -296,6 +306,8 @@
       "language": "Hindi",
       "lat": 28.6469,
       "lon": 77.3151,
+      "data_source": "synthetic",
+      "live_station": null,
       "forecast_24h": [
         311,
         323,
@@ -352,6 +364,8 @@
       "language": "Bengali",
       "lat": 22.5535,
       "lon": 88.3512,
+      "data_source": "synthetic",
+      "live_station": null,
       "forecast_24h": [
         155,
         137,
@@ -408,6 +422,8 @@
       "language": "Hindi",
       "lat": 28.5355,
       "lon": 77.2751,
+      "data_source": "synthetic",
+      "live_station": null,
       "forecast_24h": [
         276,
         285,
@@ -464,6 +480,8 @@
       "language": "Telugu",
       "lat": 17.5325,
       "lon": 78.2667,
+      "data_source": "synthetic",
+      "live_station": null,
       "forecast_24h": [
         188,
         191,
@@ -520,6 +538,8 @@
       "language": "Tamil",
       "lat": 13.0418,
       "lon": 80.2341,
+      "data_source": "synthetic",
+      "live_station": null,
       "forecast_24h": [
         132,
         115,
@@ -576,6 +596,8 @@
       "language": "Hindi",
       "lat": 28.6315,
       "lon": 77.2167,
+      "data_source": "synthetic",
+      "live_station": null,
       "forecast_24h": [
         197,
         175,
@@ -632,6 +654,8 @@
       "language": "Kannada",
       "lat": 13.0284,
       "lon": 77.554,
+      "data_source": "synthetic",
+      "live_station": null,
       "forecast_24h": [
         205,
         209,
@@ -688,6 +712,8 @@
       "language": "Kannada",
       "lat": 12.925,
       "lon": 77.5938,
+      "data_source": "synthetic",
+      "live_station": null,
       "forecast_24h": [
         78,
         68,
@@ -744,6 +770,8 @@
       "language": "Tamil",
       "lat": 13.0012,
       "lon": 80.2565,
+      "data_source": "synthetic",
+      "live_station": null,
       "forecast_24h": [
         75,
         65,
@@ -800,6 +828,8 @@
       "language": "Kannada",
       "lat": 12.9698,
       "lon": 77.75,
+      "data_source": "synthetic",
+      "live_station": null,
       "forecast_24h": [
         187,
         191,
@@ -856,6 +886,8 @@
       "language": "Marathi",
       "lat": 19.0176,
       "lon": 72.8162,
+      "data_source": "synthetic",
+      "live_station": null,
       "forecast_24h": [
         98,
         86,
@@ -912,6 +944,8 @@
       "language": "Marathi",
       "lat": 19.1136,
       "lon": 72.8697,
+      "data_source": "synthetic",
+      "live_station": null,
       "forecast_24h": [
         136,
         124,
@@ -968,6 +1002,8 @@
       "language": "Telugu",
       "lat": 17.4435,
       "lon": 78.3772,
+      "data_source": "synthetic",
+      "live_station": null,
       "forecast_24h": [
         92,
         93,
@@ -1024,6 +1060,8 @@
       "language": "Tamil",
       "lat": 13.0067,
       "lon": 80.2206,
+      "data_source": "synthetic",
+      "live_station": null,
       "forecast_24h": [
         106,
         111,
@@ -1080,6 +1118,8 @@
       "language": "Kannada",
       "lat": 12.8452,
       "lon": 77.6602,
+      "data_source": "synthetic",
+      "live_station": null,
       "forecast_24h": [
         96,
         97,
