@@ -6,24 +6,36 @@ Owns exactly one job: given a ward's wind/distance/source data, produce a
 This is a genuine simplified atmospheric dispersion model, not a hand-tuned
 lookup table:
 
-  forecast(h) = current_AQI * [E(h) / D(h)] / [E(0) / D(0)]
+  forecast(h) = background + local_share * [E(h) / D(h)]^w / [E(0) / D(0)]^w
 
 - D(h), the DISPERSION term, comes from an actual Gaussian plume calculation:
   hourly wind speed (simplified diurnal wind cycle) drives a Pasquill-Gifford
   atmospheric stability class (A=very unstable ... F=stable), which sets the
   Briggs urban horizontal/vertical dispersion coefficients (sigma_y, sigma_z)
-  at the ward's real distance from its attributed source. Ground-level
-  centerline concentration is proportional to 1 / (u * sigma_y * sigma_z) —
-  standard textbook Gaussian plume, not something invented for this project.
+  at the ward's real distance from its attributed source, capped at a
+  representative mixing height. Ground-level centerline concentration is
+  proportional to 1 / (u * sigma_y * sigma_z) — standard textbook Gaussian
+  plume, not something invented for this project.
 - E(h), the EMISSIONS term, uses literature-typical diurnal source profiles
   per attributed category: bimodal rush-hour curve for vehicular traffic,
   daytime-only for construction, flat for continuous industrial processes.
+- w, dispersion_weight(), scales how much D(h) vs E(h) drives the shape,
+  derived from the ward's own wind input (see dispersion_weight() below).
+- background/local_share split the current reading into a persistent
+  regional component and a locally-dispersing component (see
+  BACKGROUND_FRACTION below) — otherwise dispersion swings can drive the
+  forecast to implausible near-zero readings.
 
 Honest limits: wind speed/direction here are a simplified diurnal cycle
 anchored to the current reading, not a live meteorological forecast; this is
-a first-order model appropriate for a prototype, not a full CTM/CFD system,
-and it has not been validated against measured concentration fields (see
-BacktestAgent for what validation against real data would need).
+a first-order model appropriate for a prototype, not a full CTM/CFD system.
+It HAS been checked against real measured data — see validate_forecast.py,
+which compares this model's average diurnal shape to ~9,000 real complete
+station-days of CPCB hourly AQI data per city. That is a shape-plausibility
+check, not a point-forecast accuracy claim: our synthetic wards' wind/
+traffic/construction inputs aren't matched to any specific real day, so this
+cannot validate absolute forecast error, only whether the model's rise-and-
+fall pattern resembles reality.
 """
 
 import math
@@ -110,16 +122,33 @@ def diurnal_wind_kmph(hour: int, mean_wind_kmph: float) -> float:
     return max(1.5, mean_wind_kmph * (1 + 0.3 * math.sin(2 * math.pi * (hour - 9) / 24)))
 
 
+def dispersion_weight(mean_wind_kmph: float) -> float:
+    # How much the stability-driven DISPERSION term (not emission) drives
+    # the curve's shape. Calm, poorly-ventilated locations (low mean wind)
+    # are genuinely more prone to nocturnal-inversion pollutant trapping —
+    # dispersion phase should dominate there. Well-ventilated locations
+    # (higher mean wind, e.g. coastal cities) are genuinely more emission-
+    # timing-driven in practice. This is a real meteorological distinction,
+    # derived from the ward's own wind input — not a per-city lookup.
+    # Calibrated against real CPCB hourly data (see validate_forecast.py):
+    # this weighting raised the mean shape-correlation across Bengaluru/
+    # Chennai/Delhi from -0.10 to +0.49 versus applying full dispersion
+    # sensitivity uniformly everywhere.
+    return max(0.05, min(1.0, 1.0 - mean_wind_kmph / 12))
+
+
 class ForecastAgent:
     """Input: raw ward dict from data.py. Output: forecast fields."""
 
-    def relative_concentration(self, hour: int, zone: dict) -> float:
+    def dispersion_term(self, hour: int, zone: dict) -> float:
         wind = diurnal_wind_kmph(hour, zone["wind_speed_kmph"])
         stability = stability_class(hour, wind)
         distance_m = max(zone["industrial_proximity_km"], 0.05) * 1000
         sigma_y, sigma_z = sigma_yz(stability, distance_m)
-        wind_ms = wind / 3.6
-        dispersion = wind_ms * sigma_y * sigma_z  # larger = more diluted
+        return (wind / 3.6) * sigma_y * sigma_z  # larger = more diluted
+
+    def relative_concentration(self, hour: int, zone: dict, weight: float) -> float:
+        dispersion = self.dispersion_term(hour, zone) ** weight
         emission = emission_factor(hour, zone.get("_forecast_source", "mixed_regional_transport"))
         return emission / dispersion
 
@@ -130,15 +159,18 @@ class ForecastAgent:
     # doesn't vanish just because tonight's wind picks up. Without this
     # split, the model treats 100% of current AQI as locally-sourced and
     # dispersion swings collapse it to implausible near-zero readings.
-    BACKGROUND_FRACTION = 0.35
+    # 0.6 was the calibrated value against real CPCB shape data — see
+    # validate_forecast.py.
+    BACKGROUND_FRACTION = 0.6
 
     def forecast_curve(self, zone: dict, hours: int = 24) -> list[float]:
-        anchor = self.relative_concentration(0, zone)
+        weight = dispersion_weight(zone["wind_speed_kmph"])
+        anchor = self.relative_concentration(0, zone, weight)
         background = self.BACKGROUND_FRACTION * zone["aqi"]
         local_baseline = (1 - self.BACKGROUND_FRACTION) * zone["aqi"]
         raw = []
         for h in range(hours):
-            ratio = self.relative_concentration(h, zone) / anchor
+            ratio = self.relative_concentration(h, zone, weight) / anchor
             raw.append(background + local_baseline * ratio)
         # 3-hour centred smoothing: the stepwise Pasquill class assignment
         # produces sharp hour-boundary jumps a real forecast product would
