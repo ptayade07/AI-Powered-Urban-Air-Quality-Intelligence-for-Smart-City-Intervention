@@ -237,8 +237,8 @@
       <h1>Urban Air Quality Intelligence</h1>
       <p class="tagline">From reactive monitoring to proactive, evidence-based intervention — a working multi-agent prototype spanning geospatial attribution, hyperlocal forecasting, enforcement prioritisation, multi-city comparison, and citizen advisory.</p>
       <div class="meta-row">
-        <div class="meta"><div class="label">Cities in prototype</div><div class="value">Bengaluru · Chennai · Delhi</div></div>
-        <div class="meta"><div class="label">Wards analysed</div><div class="value">14</div></div>
+        <div class="meta"><div class="label">Cities in prototype</div><div class="value">6 — Bengaluru, Chennai, Delhi, Mumbai, Kolkata, Hyderabad</div></div>
+        <div class="meta"><div class="label">Wards analysed</div><div class="value">20</div></div>
         <div class="meta"><div class="label">Agents in pipeline</div><div class="value">5, orchestrated</div></div>
         <div class="meta"><div class="label">Status</div><div class="value">Working prototype, live</div></div>
       </div>
@@ -294,7 +294,7 @@
       <div class="pipeline">
         <div class="agent-box"><div class="role">Agent 1</div><div class="name">Source Attribution</div><div class="job">Raw ward data → dominant source + confidence + rationale. LLM-backed when a key is present, rule-based otherwise.</div></div>
         <div class="arrow-x">→</div>
-        <div class="agent-box"><div class="role">Agent 2</div><div class="name">Forecast</div><div class="job">Wind + proximity → 24h AQI curve, diurnal-loading model</div></div>
+        <div class="agent-box"><div class="role">Agent 2</div><div class="name">Forecast</div><div class="job">Wind + proximity → 24h AQI curve via real Gaussian plume dispersion, checked against real CPCB data</div></div>
         <div class="arrow-x">→</div>
         <div class="agent-box"><div class="role">Agent 3</div><div class="name">Enforcement</div><div class="job">Severity × confidence × sensitive population → ranked priority + action</div></div>
         <div class="arrow-x">→</div>
@@ -325,14 +325,14 @@
           <svg class="sparkline" viewBox="0 0 200 44" preserveAspectRatio="none">
             <path d="M3,20 L12,17 L21,10 L30,4 L38,9 L47,15 L55,22 L64,28 L72,26 L81,23 L89,25 L98,20 L106,13 L115,5 L123,2 L132,6 L140,11 L149,17 L157,23 L166,28 L174,25 L183,21 L191,18 L197,16" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
-          <div style="font-size:11px;color:var(--muted);margin-top:6px">Peaks <span class="num">449</span> AQI near <span class="num">18:00</span></div>
+          <div style="font-size:11px;color:var(--muted);margin-top:6px">Peaks <span class="num">330</span> AQI near <span class="num">03:00</span></div>
         </div>
         <div class="chip">
-          <div class="chip-label">Enforcement queue — top 3</div>
+          <div class="chip-label">Enforcement queue — top 3 (of 20)</div>
           <div class="queue-mini">
             <div class="queue-mini-row"><span>1 · Dwarka, Delhi</span><span class="queue-mini-score">6.04</span></div>
             <div class="queue-mini-row"><span>2 · Peenya, Bengaluru</span><span class="queue-mini-score">4.71</span></div>
-            <div class="queue-mini-row"><span>3 · Koramangala, Bengaluru</span><span class="queue-mini-score">4.09</span></div>
+            <div class="queue-mini-row"><span>3 · Howrah, Kolkata</span><span class="queue-mini-score">4.64</span></div>
           </div>
         </div>
       </div>
@@ -344,15 +344,18 @@
   <section class="slide">
     <div class="slide-chrome"><span>Multi-City Snapshot</span><span class="n">06 / 11</span></div>
     <div class="slide-body">
-      <div class="kicker">Same pipeline, three metros</div>
+      <div class="kicker">Same pipeline, six metros</div>
       <h2 class="title">The pattern the prototype surfaces already tracks the real 2024–25 story.</h2>
-      <p class="lede">Delhi worst, Bengaluru mid-pack with visible deterioration, Chennai comparatively cleaner — on synthetic ward data built to mirror the problem statement's own figures, run through the identical 5-agent pipeline for every city.</p>
+      <p class="lede">Delhi worst, Bengaluru/Kolkata mid-pack with visible deterioration, Mumbai/Chennai comparatively cleaner — on synthetic ward data built to mirror the problem statement's own figures, run through the identical 5-agent pipeline for every city with zero per-city code changes.</p>
       <table class="deck-table">
         <thead><tr><th>City</th><th>Wards</th><th>Avg AQI</th><th>Dominant source</th><th>Worst ward</th><th>Attribution confidence</th></tr></thead>
         <tbody>
           <tr><td><span class="city-dot" style="background:var(--critical)"></span>Delhi</td><td class="n">4</td><td class="n">238.5</td><td>Industrial emissions</td><td>Anand Vihar · <span class="n">312</span></td><td class="n">55%</td></tr>
+          <tr><td><span class="city-dot" style="background:var(--serious)"></span>Kolkata</td><td class="n">2</td><td class="n">180.5</td><td>Industrial emissions</td><td>Howrah · <span class="n">205</span></td><td class="n">51%</td></tr>
           <tr><td><span class="city-dot" style="background:var(--serious)"></span>Bengaluru</td><td class="n">6</td><td class="n">158.2</td><td>Industrial emissions</td><td>Peenya Industrial Area · <span class="n">241</span></td><td class="n">54%</td></tr>
+          <tr><td><span class="city-dot" style="background:var(--warning)"></span>Hyderabad</td><td class="n">2</td><td class="n">140.0</td><td>Industrial emissions</td><td>Patancheru · <span class="n">188</span></td><td class="n">69%</td></tr>
           <tr><td><span class="city-dot" style="background:var(--warning)"></span>Chennai</td><td class="n">4</td><td class="n">128.5</td><td>Industrial emissions</td><td>Manali Industrial Belt · <span class="n">198</span></td><td class="n">59%</td></tr>
+          <tr><td><span class="city-dot" style="background:var(--good)"></span>Mumbai</td><td class="n">2</td><td class="n">120.0</td><td>Vehicular traffic</td><td>Andheri · <span class="n">142</span></td><td class="n">49%</td></tr>
         </tbody>
       </table>
     </div>
@@ -365,7 +368,7 @@
     <div class="slide-body">
       <div class="kicker">Reaching residents, not just administrators</div>
       <h2 class="title">The same risk assessment, in the language a resident actually reads.</h2>
-      <p class="lede">Generated directly from each city's worst ward, forecast-peak-aware, rendered for mobile push, public display, and IVR — the three channels the challenge statement names.</p>
+      <p class="lede">Generated directly from each city's worst ward, forecast-peak-aware, rendered for mobile push, public display, and IVR — the three channels the challenge statement names. 6 languages run in the live prototype (Kannada, Tamil, Hindi, Marathi, Bengali, Telugu) — 3 shown here.</p>
       <div class="advisory-grid">
         <div class="advisory-card">
           <div class="city-name">Bengaluru</div>
@@ -405,20 +408,22 @@
           <div class="ledger-head built">Built &amp; running</div>
           <ul>
             <li>All 5 pipeline agents, orchestrated, verified end-to-end<span class="why">agents/*.py + orchestrator.py</span></li>
-            <li>3 cities, 14 wards, real lat/lon geospatial plotting<span class="why">no tile server or CDN dependency</span></li>
-            <li>Enforcement queue ranked nationwide, not per-city<span class="why">severity × confidence × sensitive population</span></li>
-            <li>3-language citizen advisory (Kannada, Tamil, Hindi), 3 channels each</li>
-            <li>Zero-setup demo — runs with no API key, no internet</li>
+            <li>Real Gaussian plume dispersion model, not a lookup table<span class="why">Pasquill-Gifford stability classes + Briggs urban coefficients</span></li>
+            <li>Forecast shape checked against ~3,000 real CPCB station-days/city<span class="why">r 0.6-0.8 for Chennai/Delhi/Kolkata; weak for 3 others — reported, not hidden</span></li>
+            <li>6 cities, 20 wards, real lat/lon geospatial plotting</li>
+            <li>Live AQI overlay wired up (WAQI) — activates the moment a free token is set<span class="why">live_data.py — every other API we checked also requires signup</span></li>
+            <li>6-language citizen advisory (Kannada, Tamil, Hindi, Marathi, Bengali, Telugu), 3 channels each</li>
+            <li>Zero-setup demo — runs with no API key, no internet, by default</li>
           </ul>
         </div>
         <div class="ledger-col">
           <div class="ledger-head next">Path to production</div>
           <ul>
-            <li>Live CAAQMS + traffic + permit feeds<span class="why">currently synthetic ward data</span></li>
-            <li>Real dispersion physics (e.g. Gaussian plume)<span class="why">currently a diurnal heuristic curve</span></li>
-            <li>Satellite thermal-anomaly ingestion<span class="why">not yet wired into attribution</span></li>
-            <li>Accuracy validated against ground truth<span class="why">structurally impossible on synthetic data — needs live deployment</span></li>
-            <li>Full 12-language advisory coverage<span class="why">3 of 12 languages demoed</span></li>
+            <li>Live traffic, construction-permit, and industrial-stack feeds<span class="why">no free public real-time source exists for any of these three</span></li>
+            <li>A free WAQI/CPCB key, actually obtained<span class="why">the integration exists — someone needs to sign up for the token</span></li>
+            <li>Per-region dispersion calibration<span class="why">one global constant fits 3 of 6 cities, not 6 of 6 — validate_forecast.py shows exactly where</span></li>
+            <li>Satellite thermal-anomaly ingestion<span class="why">blocked on the same signup wall as live AQI — NASA FIRMS / Sentinel Hub both require a credential</span></li>
+            <li>Remaining regional-language coverage<span class="why">6 of ~12-15 major languages demoed</span></li>
           </ul>
         </div>
       </div>
@@ -437,7 +442,7 @@
         <div class="impact-list">
           <div class="impact-item"><div class="stat num">900+</div><p>CAAQMS stations already deployed nationally under NCAP — this pipeline is designed to sit on top of that existing investment, not replace it.</p></div>
           <div class="impact-item"><div class="stat num">69%</div><p>of cities with monitoring data still have no actionable multi-agency response protocol — the gap this closes.</p></div>
-          <div class="impact-item"><div class="stat num">1</div><p>pipeline, reused identically across 3 cities in this prototype — the same architecture that scales to 24 Tier-1/2 cities the CPCB already flags.</p></div>
+          <div class="impact-item"><div class="stat num">1</div><p>pipeline, reused identically across 6 cities in this prototype — the same architecture that scales to 24 Tier-1/2 cities the CPCB already flags.</p></div>
         </div>
       </div>
     </div>
@@ -453,8 +458,8 @@
       <div class="criteria-grid">
         <div class="criteria-row"><div class="cname">Innovation</div><div class="cweight">25%</div><div class="cnote">One connected pipeline across attribution, forecast, enforcement, and advisory — not five disconnected demos bolted together.</div></div>
         <div class="criteria-row"><div class="cname">Business Impact</div><div class="cweight">25%</div><div class="cnote">Directly targets the CAG-documented gap: monitoring exists, actionable response protocols don't.</div></div>
-        <div class="criteria-row"><div class="cname">Technical Excellence</div><div class="cweight">20%</div><div class="cnote">Genuine 5-agent architecture with narrow contracts; honest about what's heuristic vs. what would need real physics.</div></div>
-        <div class="criteria-row"><div class="cname">Scalability</div><div class="cweight">15%</div><div class="cnote">Identical pipeline already proven across 3 cities with zero per-city code changes — data-source-agnostic by construction.</div></div>
+        <div class="criteria-row"><div class="cname">Technical Excellence</div><div class="cweight">20%</div><div class="cnote">Genuine 5-agent architecture with narrow contracts; a real Gaussian dispersion model checked against real CPCB data, with the honest per-city result reported rather than tuned away.</div></div>
+        <div class="criteria-row"><div class="cname">Scalability</div><div class="cweight">15%</div><div class="cnote">Identical pipeline already proven across 6 cities with zero per-city code changes — data-source-agnostic by construction.</div></div>
         <div class="criteria-row"><div class="cname">User Experience</div><div class="cweight">15%</div><div class="cnote">Zero-setup demo, one-click run script, sticky navigation, hero stats — built for a judge with five minutes.</div></div>
       </div>
     </div>
