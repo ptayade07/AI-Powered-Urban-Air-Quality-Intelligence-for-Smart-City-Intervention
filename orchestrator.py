@@ -6,14 +6,14 @@ Coordinates 5 specialized agents per ward, then a 6th pass across cities:
                                                                         |
                                                     (all wards done) -> CityIntelligenceAgent
 
-Each agent has a single responsibility and a narrow input/output contract —
-downstream agents consume only the fields upstream agents produce, they
-don't reach back into raw ward data they don't own. This is a sequential
-pipeline multi-agent architecture: agents are separately testable and
-independently swappable (e.g. ForecastAgent could be replaced by a real
-dispersion model without touching the other four), which is the property
-that matters, even though each hop here is in-process rather than a network
-call between independently deployed services.
+Each agent has a single responsibility and a narrow input/output contract.
+ForecastAgent is the one deliberate exception to "each agent only sees raw
+ward data or its immediate predecessor's output": it needs Attribution's
+top_source to select the right emission profile, since a real Gaussian
+dispersion calculation can't proceed without knowing what's actually being
+emitted. That's a genuine physical dependency, not an architectural
+shortcut — Enforcement and Advisory still only ever consume upstream
+agents' output fields, never raw ward data directly.
 """
 
 from agents import (
@@ -35,7 +35,10 @@ class AQIIntelligenceOrchestrator:
 
     def run_ward(self, zone: dict) -> dict:
         context = self.attribution_agent.run(zone)
-        context.update(self.forecast_agent.run(zone))
+        # ForecastAgent needs the attributed source category to pick the
+        # right emission profile (traffic vs. construction vs. continuous
+        # industrial) — real dispersion physics can't skip that dependency.
+        context.update(self.forecast_agent.run(zone, top_source=context["top_source"]))
         context.update(self.enforcement_agent.run(context))
         context.update(self.advisory_agent.run(context))
         return context
