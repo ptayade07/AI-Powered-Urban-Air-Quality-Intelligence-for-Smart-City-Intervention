@@ -1,0 +1,479 @@
+<title>Urban Air Quality Intelligence — Pitch Deck</title>
+<style>
+  :root {
+    color-scheme: light;
+    --ink:        #10131a;
+    --paper:      #f6f4ef;
+    --surface:    #ffffff;
+    --muted:      #63697a;
+    --faint:      #8b90a0;
+    --line:       rgba(16,19,26,0.12);
+    --line-soft:  rgba(16,19,26,0.07);
+    --accent:     #1f8a8c;
+    --accent-ink: #0c4d4e;
+    --warm:       #c96a1c;
+    --warm-soft:  #f3e3d2;
+    --good:       #0ca30c;
+    --warning:    #b9790a;
+    --serious:    #b5502b;
+    --critical:   #b13030;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) {
+      color-scheme: dark;
+      --ink:        #f2f1ec;
+      --paper:      #121419;
+      --surface:    #191c22;
+      --muted:      #a4a9b8;
+      --faint:      #6c7180;
+      --line:       rgba(255,255,255,0.14);
+      --line-soft:  rgba(255,255,255,0.08);
+      --accent:     #49bdbe;
+      --accent-ink: #bdeeee;
+      --warm:       #e8934a;
+      --warm-soft:  #3a2a18;
+      --good:       #3fc23f;
+      --warning:    #e0ab2e;
+      --serious:    #e0855c;
+      --critical:   #e5675f;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --ink:        #f2f1ec;
+    --paper:      #121419;
+    --surface:    #191c22;
+    --muted:      #a4a9b8;
+    --faint:      #6c7180;
+    --line:       rgba(255,255,255,0.14);
+    --line-soft:  rgba(255,255,255,0.08);
+    --accent:     #49bdbe;
+    --accent-ink: #bdeeee;
+    --warm:       #e8934a;
+    --warm-soft:  #3a2a18;
+    --good:       #3fc23f;
+    --warning:    #e0ab2e;
+    --serious:    #e0855c;
+    --critical:   #e5675f;
+  }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+  .deck {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+  }
+  .deck h1, .deck h2, .deck h3 {
+    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+    font-weight: 500;
+    text-wrap: balance;
+    margin: 0;
+  }
+  .num, .stat, .fig { font-family: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace; font-variant-numeric: tabular-nums; }
+
+  .slide {
+    min-height: 100vh;
+    padding: 64px 72px;
+    display: flex;
+    flex-direction: column;
+    border-bottom: 1px solid var(--line);
+    position: relative;
+  }
+  .slide-chrome {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 11px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--faint);
+    margin-bottom: 40px;
+  }
+  .slide-chrome .n { font-family: ui-monospace, monospace; }
+  .slide-foot {
+    margin-top: auto;
+    padding-top: 24px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 10.5px;
+    color: var(--faint);
+    letter-spacing: .03em;
+  }
+  .slide-body { flex: 1; display: flex; flex-direction: column; justify-content: center; max-width: 1100px; margin: 0 auto; width: 100%; }
+  .kicker { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin-bottom: 14px; }
+
+  /* --- Slide 1: cover --- */
+  .cover { background: var(--ink); color: var(--paper); border-bottom: none; }
+  .cover .kicker { color: var(--accent); }
+  .cover h1 { font-size: clamp(40px, 6vw, 68px); line-height: 1.05; max-width: 14ch; }
+  .cover .tagline { font-size: 19px; color: rgba(246,244,239,0.72); max-width: 46ch; margin-top: 18px; line-height: 1.5; }
+  .cover .meta-row { display: flex; gap: 32px; margin-top: 56px; flex-wrap: wrap; }
+  .cover .meta { border-left: 2px solid var(--accent); padding-left: 12px; }
+  .cover .meta .label { font-size: 10.5px; text-transform: uppercase; letter-spacing: .07em; color: rgba(246,244,239,0.5); }
+  .cover .meta .value { font-size: 14px; margin-top: 2px; }
+
+  h2.title { font-size: clamp(28px, 3.4vw, 40px); line-height: 1.12; max-width: 20ch; }
+  .lede { font-size: 17px; color: var(--muted); max-width: 60ch; line-height: 1.6; margin-top: 14px; }
+
+  /* --- stat grid --- */
+  .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); margin-top: 36px; }
+  .stat-cell { background: var(--surface); padding: 22px 20px; }
+  .stat-cell .stat { font-size: 30px; font-weight: 600; }
+  .stat-cell .stat-label { font-size: 11.5px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+  .stat-cell .stat-src { font-size: 10px; color: var(--faint); margin-top: 8px; }
+
+  /* --- pillar grid (5 features) --- */
+  .pillars { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); margin-top: 36px; }
+  .pillar { background: var(--surface); padding: 20px 16px; display: flex; flex-direction: column; gap: 8px; }
+  .pillar .pn { font-family: ui-monospace, monospace; font-size: 11px; color: var(--accent); }
+  .pillar h3 { font-family: -apple-system, "Segoe UI", sans-serif; font-size: 14px; font-weight: 700; line-height: 1.3; }
+  .pillar p { font-size: 12px; color: var(--muted); line-height: 1.5; margin: 0; }
+
+  /* --- architecture pipeline --- */
+  .pipeline { display: flex; align-items: stretch; gap: 0; margin-top: 40px; flex-wrap: wrap; }
+  .agent-box { flex: 1; min-width: 150px; background: var(--surface); border: 1px solid var(--line); padding: 16px 14px; }
+  .agent-box .role { font-size: 9.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--accent); margin-bottom: 6px; }
+  .agent-box .name { font-size: 13.5px; font-weight: 700; line-height: 1.3; }
+  .agent-box .job { font-size: 11px; color: var(--muted); margin-top: 6px; line-height: 1.45; }
+  .arrow-x { display: flex; align-items: center; justify-content: center; width: 26px; color: var(--faint); font-size: 16px; flex: none; }
+  .orchestrator-note { margin-top: 14px; font-size: 11.5px; color: var(--faint); border-left: 2px solid var(--line); padding-left: 10px; }
+
+  /* --- interface chips (recreated dashboard fragments) --- */
+  .chip-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 32px; }
+  .chip { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; }
+  .chip .chip-label { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: var(--faint); margin-bottom: 10px; }
+  .mini-bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 10.5px; }
+  .mini-bar-track { flex: 1; height: 8px; background: var(--line-soft); border-radius: 2px; overflow: hidden; }
+  .mini-bar-fill { height: 100%; border-radius: 2px; }
+  .mini-bar-val { width: 30px; text-align: right; font-family: ui-monospace, monospace; color: var(--muted); }
+  .sev-good { background: var(--good); } .sev-warning { background: var(--warning); } .sev-serious { background: var(--serious); } .sev-critical { background: var(--critical); }
+  .sparkline { width: 100%; height: 36px; display: block; }
+  .queue-mini { font-size: 11px; }
+  .queue-mini-row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid var(--line-soft); }
+  .queue-mini-row:last-child { border-bottom: none; }
+  .queue-mini-score { font-family: ui-monospace, monospace; color: var(--warm); font-weight: 600; }
+
+  /* --- city comparison table --- */
+  table.deck-table { width: 100%; border-collapse: collapse; margin-top: 30px; font-size: 13px; }
+  table.deck-table th { text-align: left; font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--faint); font-weight: 600; padding: 8px 14px 8px 0; border-bottom: 1px solid var(--line); }
+  table.deck-table td { padding: 12px 14px 12px 0; border-bottom: 1px solid var(--line-soft); }
+  table.deck-table td.n { font-family: ui-monospace, monospace; }
+  .city-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; }
+
+  /* --- advisory examples --- */
+  .advisory-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 32px; }
+  .advisory-card { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 18px; }
+  .advisory-card .city-name { font-size: 15px; font-weight: 700; font-family: "Iowan Old Style", Georgia, serif; }
+  .advisory-card .ward-name { font-size: 11.5px; color: var(--muted); margin-bottom: 12px; }
+  .advisory-card .lang-tag { font-size: 9.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--accent); margin-bottom: 4px; }
+  .advisory-card .native { font-size: 13px; line-height: 1.6; margin-bottom: 12px; }
+  .advisory-card .en { font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+
+  /* --- honesty ledger --- */
+  .ledger { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-top: 32px; border: 1px solid var(--line); }
+  .ledger-col { padding: 24px 26px; }
+  .ledger-col:first-child { border-right: 1px solid var(--line); }
+  .ledger-head { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .ledger-head.built { color: var(--good); }
+  .ledger-head.next { color: var(--warm); }
+  .ledger ul { margin: 0; padding: 0; list-style: none; }
+  .ledger li { font-size: 13px; line-height: 1.6; padding: 7px 0; border-bottom: 1px solid var(--line-soft); color: var(--ink); }
+  .ledger li:last-child { border-bottom: none; }
+  .ledger li .why { display: block; font-size: 11.5px; color: var(--faint); margin-top: 2px; }
+
+  /* --- impact --- */
+  .impact-row { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 34px; align-items: start; }
+  .impact-row blockquote { margin: 0; font-family: "Iowan Old Style", Georgia, serif; font-size: 19px; line-height: 1.5; color: var(--ink); border-left: 3px solid var(--warm); padding-left: 18px; }
+  .impact-row cite { display: block; font-style: normal; font-size: 11px; color: var(--faint); margin-top: 10px; }
+  .impact-list { display: flex; flex-direction: column; gap: 16px; }
+  .impact-item { display: flex; gap: 14px; }
+  .impact-item .stat { font-size: 20px; color: var(--warm); min-width: 78px; }
+  .impact-item p { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+
+  /* --- criteria map --- */
+  .criteria-grid { margin-top: 32px; display: flex; flex-direction: column; gap: 1px; background: var(--line); border: 1px solid var(--line); }
+  .criteria-row { background: var(--surface); display: grid; grid-template-columns: 140px 50px 1fr; gap: 18px; padding: 14px 18px; align-items: center; }
+  .criteria-row .cname { font-size: 13px; font-weight: 700; }
+  .criteria-row .cweight { font-family: ui-monospace, monospace; font-size: 13px; color: var(--accent); }
+  .criteria-row .cnote { font-size: 12px; color: var(--muted); line-height: 1.45; }
+
+  /* --- close --- */
+  .close-slide { background: var(--ink); color: var(--paper); border-bottom: none; }
+  .close-slide h2 { color: var(--paper); font-size: clamp(30px, 4vw, 46px); }
+  .link-row { display: flex; flex-direction: column; gap: 10px; margin-top: 28px; }
+  .link-row a { color: var(--accent-ink); font-size: 14px; font-family: ui-monospace, monospace; text-decoration: none; border-bottom: 1px solid transparent; }
+  .link-row a:hover { border-bottom-color: var(--accent-ink); }
+  .link-row .link-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: rgba(246,244,239,0.45); display: block; margin-bottom: 2px; }
+
+  @page { size: 1280px 900px; margin: 0; }
+  @media print {
+    .slide { break-after: page; break-inside: avoid; min-height: 900px; max-height: 900px; padding: 42px 60px; border-bottom: none; }
+    .slide-body { max-width: 1000px; }
+    .deck { background: var(--paper); }
+  }
+  @media screen and (max-width: 900px) {
+    .stat-grid, .pillars { grid-template-columns: repeat(2, 1fr); }
+    .pipeline { flex-direction: column; }
+    .arrow-x { transform: rotate(90deg); }
+    .ledger, .impact-row, .advisory-grid, .chip-row { grid-template-columns: 1fr; }
+    .ledger-col:first-child { border-right: none; border-bottom: 1px solid var(--line); }
+    .slide { padding: 48px 24px; }
+  }
+</style>
+
+<div class="deck">
+
+  <!-- 1. COVER -->
+  <section class="slide cover">
+    <div class="slide-chrome" style="color:rgba(246,244,239,0.5)">
+      <span>ET AI Hackathon 2026 — Problem Statement 5</span>
+      <span class="n">01 / 11</span>
+    </div>
+    <div class="slide-body">
+      <div class="kicker">Smart Cities · Environmental Intelligence · Public Health</div>
+      <h1>Urban Air Quality Intelligence</h1>
+      <p class="tagline">From reactive monitoring to proactive, evidence-based intervention — a working multi-agent prototype spanning geospatial attribution, hyperlocal forecasting, enforcement prioritisation, multi-city comparison, and citizen advisory.</p>
+      <div class="meta-row">
+        <div class="meta"><div class="label">Cities in prototype</div><div class="value">Bengaluru · Chennai · Delhi</div></div>
+        <div class="meta"><div class="label">Wards analysed</div><div class="value">14</div></div>
+        <div class="meta"><div class="label">Agents in pipeline</div><div class="value">5, orchestrated</div></div>
+        <div class="meta"><div class="label">Status</div><div class="value">Working prototype, live</div></div>
+      </div>
+    </div>
+    <div class="slide-foot" style="color:rgba(246,244,239,0.4)">
+      <span>Urban Air Quality Intelligence Platform</span>
+      <span>Prototype build</span>
+    </div>
+  </section>
+
+  <!-- 2. PROBLEM -->
+  <section class="slide">
+    <div class="slide-chrome"><span>The Problem</span><span class="n">02 / 11</span></div>
+    <div class="slide-body">
+      <div class="kicker">Why this, why now</div>
+      <h2 class="title">India's air quality crisis is a national, year-round intelligence gap — not a data gap.</h2>
+      <p class="lede">Over 900 CAAQMS stations already report continuously. The instrumentation exists. What's missing is the layer that fuses those readings into something a city can act on before, not after, the harm.</p>
+      <div class="stat-grid">
+        <div class="stat-cell"><div class="stat">1.67M</div><div class="stat-label">estimated premature deaths per year from air pollution nationally</div><div class="stat-src">Lancet Planetary Health</div></div>
+        <div class="stat-cell"><div class="stat">24 / 50</div><div class="stat-label">of India's most polluted cities are Tier&nbsp;1 or Tier&nbsp;2 — not just Delhi</div><div class="stat-src">CPCB, 2024</div></div>
+        <div class="stat-cell"><div class="stat">31%</div><div class="stat-label">of cities with monitoring data have any actionable multi-agency response protocol</div><div class="stat-src">CAG audit, 2024</div></div>
+        <div class="stat-cell"><div class="stat">218</div><div class="stat-label">Delhi's 2024–25 average AQI — "Poor" or worse on 200+ days</div><div class="stat-src">CPCB National Air Quality data</div></div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Section 01 — Problem</span><span class="n">PS-5</span></div>
+  </section>
+
+  <!-- 3. THESIS -->
+  <section class="slide">
+    <div class="slide-chrome"><span>Our Thesis</span><span class="n">03 / 11</span></div>
+    <div class="slide-body">
+      <div class="kicker">What administrators actually need</div>
+      <h2 class="title">Dashboards answer "what happened." We built toward "what's responsible, what's next, and who should act."</h2>
+      <p class="lede">The challenge statement names three specific capabilities city administrations lack: geospatial attribution (which source, right now), predictive forecasting (what happens in 24h), and enforcement intelligence (where to send inspectors). We treated all three — plus multi-city comparison and citizen-facing advisory — as one connected pipeline, not five disconnected demos.</p>
+      <div class="pillars">
+        <div class="pillar"><div class="pn">01</div><h3>Source Attribution</h3><p>Which pollution source is dominant, per ward, with a confidence score</p></div>
+        <div class="pillar"><div class="pn">02</div><h3>24h Forecasting</h3><p>Where AQI is headed, hour by hour, before it peaks</p></div>
+        <div class="pillar"><div class="pn">03</div><h3>Enforcement Priority</h3><p>Which ward to send inspectors to first, and why</p></div>
+        <div class="pillar"><div class="pn">04</div><h3>Multi-City Comparison</h3><p>How one city's profile compares to another's</p></div>
+        <div class="pillar"><div class="pn">05</div><h3>Citizen Advisory</h3><p>The same risk assessment, reaching residents in their language</p></div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Section 02 — Approach</span><span class="n">5 pillars</span></div>
+  </section>
+
+  <!-- 4. ARCHITECTURE -->
+  <section class="slide">
+    <div class="slide-chrome"><span>Architecture</span><span class="n">04 / 11</span></div>
+    <div class="slide-body">
+      <div class="kicker">How it's actually built</div>
+      <h2 class="title">A real 5-agent pipeline, not one script wearing five labels.</h2>
+      <p class="lede">Each agent owns exactly one job and only consumes fields the agent before it produced. Enforcement never touches raw wind data — only what Attribution already decided. That separation is what makes each agent independently replaceable.</p>
+      <div class="pipeline">
+        <div class="agent-box"><div class="role">Agent 1</div><div class="name">Source Attribution</div><div class="job">Raw ward data → dominant source + confidence + rationale. LLM-backed when a key is present, rule-based otherwise.</div></div>
+        <div class="arrow-x">→</div>
+        <div class="agent-box"><div class="role">Agent 2</div><div class="name">Forecast</div><div class="job">Wind + proximity → 24h AQI curve, diurnal-loading model</div></div>
+        <div class="arrow-x">→</div>
+        <div class="agent-box"><div class="role">Agent 3</div><div class="name">Enforcement</div><div class="job">Severity × confidence × sensitive population → ranked priority + action</div></div>
+        <div class="arrow-x">→</div>
+        <div class="agent-box"><div class="role">Agent 4</div><div class="name">Citizen Advisory</div><div class="job">Forecast peak → mobile / display / IVR copy, in the local language</div></div>
+      </div>
+      <div class="orchestrator-note">A fifth agent, City Intelligence, runs once per city after every ward is processed — rolling up the four agents' output into the cross-city comparison. An Orchestrator sequences all five.</div>
+    </div>
+    <div class="slide-foot"><span>Section 03 — System</span><span class="n">agents/*.py + orchestrator.py</span></div>
+  </section>
+
+  <!-- 5. INTERFACE TOUR -->
+  <section class="slide">
+    <div class="slide-chrome"><span>The Interface</span><span class="n">05 / 11</span></div>
+    <div class="slide-body">
+      <div class="kicker">What a city administrator sees</div>
+      <h2 class="title">One dashboard, from ward-level detail to nationwide action queue.</h2>
+      <p class="lede">Fragments of the actual working prototype below — live at the demo link on the closing slide.</p>
+      <div class="chip-row">
+        <div class="chip">
+          <div class="chip-label">Severity by ward</div>
+          <div class="mini-bar-row"><span style="width:90px">Anand Vihar</span><div class="mini-bar-track"><div class="mini-bar-fill sev-critical" style="width:95%"></div></div><span class="mini-bar-val">312</span></div>
+          <div class="mini-bar-row"><span style="width:90px">Peenya Ind.</span><div class="mini-bar-track"><div class="mini-bar-fill sev-critical" style="width:74%"></div></div><span class="mini-bar-val">241</span></div>
+          <div class="mini-bar-row"><span style="width:90px">Manali Belt</span><div class="mini-bar-track"><div class="mini-bar-fill sev-serious" style="width:60%"></div></div><span class="mini-bar-val">198</span></div>
+          <div class="mini-bar-row"><span style="width:90px">Koramangala</span><div class="mini-bar-track"><div class="mini-bar-fill sev-warning" style="width:43%"></div></div><span class="mini-bar-val">142</span></div>
+        </div>
+        <div class="chip">
+          <div class="chip-label">24h forecast — Anand Vihar</div>
+          <svg class="sparkline" viewBox="0 0 200 44" preserveAspectRatio="none">
+            <path d="M3,20 L12,17 L21,10 L30,4 L38,9 L47,15 L55,22 L64,28 L72,26 L81,23 L89,25 L98,20 L106,13 L115,5 L123,2 L132,6 L140,11 L149,17 L157,23 L166,28 L174,25 L183,21 L191,18 L197,16" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div style="font-size:11px;color:var(--muted);margin-top:6px">Peaks <span class="num">449</span> AQI near <span class="num">18:00</span></div>
+        </div>
+        <div class="chip">
+          <div class="chip-label">Enforcement queue — top 3</div>
+          <div class="queue-mini">
+            <div class="queue-mini-row"><span>1 · Dwarka, Delhi</span><span class="queue-mini-score">6.04</span></div>
+            <div class="queue-mini-row"><span>2 · Peenya, Bengaluru</span><span class="queue-mini-score">4.71</span></div>
+            <div class="queue-mini-row"><span>3 · Koramangala, Bengaluru</span><span class="queue-mini-score">4.09</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Section 04 — Product</span><span class="n">dashboard.html</span></div>
+  </section>
+
+  <!-- 6. MULTI-CITY SNAPSHOT -->
+  <section class="slide">
+    <div class="slide-chrome"><span>Multi-City Snapshot</span><span class="n">06 / 11</span></div>
+    <div class="slide-body">
+      <div class="kicker">Same pipeline, three metros</div>
+      <h2 class="title">The pattern the prototype surfaces already tracks the real 2024–25 story.</h2>
+      <p class="lede">Delhi worst, Bengaluru mid-pack with visible deterioration, Chennai comparatively cleaner — on synthetic ward data built to mirror the problem statement's own figures, run through the identical 5-agent pipeline for every city.</p>
+      <table class="deck-table">
+        <thead><tr><th>City</th><th>Wards</th><th>Avg AQI</th><th>Dominant source</th><th>Worst ward</th><th>Attribution confidence</th></tr></thead>
+        <tbody>
+          <tr><td><span class="city-dot" style="background:var(--critical)"></span>Delhi</td><td class="n">4</td><td class="n">238.5</td><td>Industrial emissions</td><td>Anand Vihar · <span class="n">312</span></td><td class="n">55%</td></tr>
+          <tr><td><span class="city-dot" style="background:var(--serious)"></span>Bengaluru</td><td class="n">6</td><td class="n">158.2</td><td>Industrial emissions</td><td>Peenya Industrial Area · <span class="n">241</span></td><td class="n">54%</td></tr>
+          <tr><td><span class="city-dot" style="background:var(--warning)"></span>Chennai</td><td class="n">4</td><td class="n">128.5</td><td>Industrial emissions</td><td>Manali Industrial Belt · <span class="n">198</span></td><td class="n">59%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="slide-foot"><span>Section 04 — Product</span><span class="n">results.json → cities[]</span></div>
+  </section>
+
+  <!-- 7. CITIZEN ADVISORY -->
+  <section class="slide">
+    <div class="slide-chrome"><span>Citizen Advisory</span><span class="n">07 / 11</span></div>
+    <div class="slide-body">
+      <div class="kicker">Reaching residents, not just administrators</div>
+      <h2 class="title">The same risk assessment, in the language a resident actually reads.</h2>
+      <p class="lede">Generated directly from each city's worst ward, forecast-peak-aware, rendered for mobile push, public display, and IVR — the three channels the challenge statement names.</p>
+      <div class="advisory-grid">
+        <div class="advisory-card">
+          <div class="city-name">Bengaluru</div>
+          <div class="ward-name">Peenya Industrial Area · AQI 241</div>
+          <div class="lang-tag">Kannada</div>
+          <div class="native">ಕೈಗಾರಿಕಾ ಹೊರಸೂಸುವಿಕೆಯಿಂದಾಗಿ ಗಾಳಿ ವಿಷಪೂರಿತವಾಗಿದೆ. ಸೂಕ್ಷ್ಮ ಗುಂಪುಗಳು ಹೊರಗೆ ಹೋಗುವುದನ್ನು ತಪ್ಪಿಸಿ.</div>
+          <div class="en">Industrial emissions driving elevated AQI. Sensitive groups should avoid outdoor exposure.</div>
+        </div>
+        <div class="advisory-card">
+          <div class="city-name">Chennai</div>
+          <div class="ward-name">Manali Industrial Belt · AQI 198</div>
+          <div class="lang-tag">Tamil</div>
+          <div class="native">தொழிற்சாலை உமிழ்வால் காற்று விஷமயமாக உள்ளது. குழந்தைகள், முதியோர் வெளியே செல்வதை தவிர்க்கவும்.</div>
+          <div class="en">Industrial emissions. Children and the elderly should avoid going outdoors.</div>
+        </div>
+        <div class="advisory-card">
+          <div class="city-name">Delhi</div>
+          <div class="ward-name">Anand Vihar · AQI 312, peak 449</div>
+          <div class="lang-tag">Hindi</div>
+          <div class="native">औद्योगिक उत्सर्जन के कारण हवा जहरीली हो गई है। संवेदनशील समूह बाहर जाने से बचें।</div>
+          <div class="en">Air quality is hazardous due to industrial emissions. Sensitive groups should avoid going outside.</div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Section 04 — Product</span><span class="n">CitizenAdvisoryAgent</span></div>
+  </section>
+
+  <!-- 8. HONEST LEDGER -->
+  <section class="slide">
+    <div class="slide-chrome"><span>Scope, Stated Plainly</span><span class="n">08 / 11</span></div>
+    <div class="slide-body">
+      <div class="kicker">What's real, what's next</div>
+      <h2 class="title">We'd rather you hear the boundary from us than find it in Q&amp;A.</h2>
+      <p class="lede">Every claim on the left is true of the code you can run right now. Everything on the right is exactly what stands between this prototype and a pilot deployment — no more, no less.</p>
+      <div class="ledger">
+        <div class="ledger-col">
+          <div class="ledger-head built">Built &amp; running</div>
+          <ul>
+            <li>All 5 pipeline agents, orchestrated, verified end-to-end<span class="why">agents/*.py + orchestrator.py</span></li>
+            <li>3 cities, 14 wards, real lat/lon geospatial plotting<span class="why">no tile server or CDN dependency</span></li>
+            <li>Enforcement queue ranked nationwide, not per-city<span class="why">severity × confidence × sensitive population</span></li>
+            <li>3-language citizen advisory (Kannada, Tamil, Hindi), 3 channels each</li>
+            <li>Zero-setup demo — runs with no API key, no internet</li>
+          </ul>
+        </div>
+        <div class="ledger-col">
+          <div class="ledger-head next">Path to production</div>
+          <ul>
+            <li>Live CAAQMS + traffic + permit feeds<span class="why">currently synthetic ward data</span></li>
+            <li>Real dispersion physics (e.g. Gaussian plume)<span class="why">currently a diurnal heuristic curve</span></li>
+            <li>Satellite thermal-anomaly ingestion<span class="why">not yet wired into attribution</span></li>
+            <li>Accuracy validated against ground truth<span class="why">structurally impossible on synthetic data — needs live deployment</span></li>
+            <li>Full 12-language advisory coverage<span class="why">3 of 12 languages demoed</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Section 05 — Honesty</span><span class="n">no asterisks</span></div>
+  </section>
+
+  <!-- 9. IMPACT -->
+  <section class="slide">
+    <div class="slide-chrome"><span>Why It Matters</span><span class="n">09 / 11</span></div>
+    <div class="slide-body">
+      <div class="kicker">Business impact</div>
+      <h2 class="title">The instrumentation is already funded. This is the layer that turns it into action.</h2>
+      <div class="impact-row">
+        <blockquote>"The data exists. The intelligence layer to act on it does not."<cite>— Problem Statement 5, Challenge Statement</cite></blockquote>
+        <div class="impact-list">
+          <div class="impact-item"><div class="stat num">900+</div><p>CAAQMS stations already deployed nationally under NCAP — this pipeline is designed to sit on top of that existing investment, not replace it.</p></div>
+          <div class="impact-item"><div class="stat num">69%</div><p>of cities with monitoring data still have no actionable multi-agency response protocol — the gap this closes.</p></div>
+          <div class="impact-item"><div class="stat num">1</div><p>pipeline, reused identically across 3 cities in this prototype — the same architecture that scales to 24 Tier-1/2 cities the CPCB already flags.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Section 06 — Impact</span><span class="n">scalability by design</span></div>
+  </section>
+
+  <!-- 10. JUDGING CRITERIA -->
+  <section class="slide">
+    <div class="slide-chrome"><span>Self-Assessment</span><span class="n">10 / 11</span></div>
+    <div class="slide-body">
+      <div class="kicker">Against the stated rubric</div>
+      <h2 class="title">Where we believe this earns its score — and where we don't.</h2>
+      <div class="criteria-grid">
+        <div class="criteria-row"><div class="cname">Innovation</div><div class="cweight">25%</div><div class="cnote">One connected pipeline across attribution, forecast, enforcement, and advisory — not five disconnected demos bolted together.</div></div>
+        <div class="criteria-row"><div class="cname">Business Impact</div><div class="cweight">25%</div><div class="cnote">Directly targets the CAG-documented gap: monitoring exists, actionable response protocols don't.</div></div>
+        <div class="criteria-row"><div class="cname">Technical Excellence</div><div class="cweight">20%</div><div class="cnote">Genuine 5-agent architecture with narrow contracts; honest about what's heuristic vs. what would need real physics.</div></div>
+        <div class="criteria-row"><div class="cname">Scalability</div><div class="cweight">15%</div><div class="cnote">Identical pipeline already proven across 3 cities with zero per-city code changes — data-source-agnostic by construction.</div></div>
+        <div class="criteria-row"><div class="cname">User Experience</div><div class="cweight">15%</div><div class="cnote">Zero-setup demo, one-click run script, sticky navigation, hero stats — built for a judge with five minutes.</div></div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Section 07 — Rubric</span><span class="n">100%</span></div>
+  </section>
+
+  <!-- 11. CLOSE -->
+  <section class="slide close-slide">
+    <div class="slide-chrome" style="color:rgba(246,244,239,0.5)"><span>Thank You</span><span class="n">11 / 11</span></div>
+    <div class="slide-body">
+      <div class="kicker">Try it yourself</div>
+      <h2>The prototype is live. No install, no login — open it and look.</h2>
+      <div class="link-row">
+        <div><span class="link-label">Dashboard — geospatial map, forecast, enforcement queue, city comparison</span><a href="https://claude.ai/code/artifact/a8a61fd8-f7aa-4c3e-ace7-36b4a1672974">claude.ai/code/artifact/a8a61fd8-f7aa-4c3e-ace7-36b4a1672974</a></div>
+        <div><span class="link-label">Architecture diagram — full system, layer by layer</span><a href="https://claude.ai/code/artifact/a79c72e8-462f-4dcc-a388-2af807a22ccd">claude.ai/code/artifact/a79c72e8-462f-4dcc-a388-2af807a22ccd</a></div>
+        <div><span class="link-label">Run it live — one command, no API key required</span><span style="color:rgba(246,244,239,0.75);font-family:ui-monospace,monospace;font-size:14px">python agent.py</span></div>
+      </div>
+    </div>
+    <div class="slide-foot" style="color:rgba(246,244,239,0.4)"><span>Urban Air Quality Intelligence Platform</span><span>ET AI Hackathon 2026</span></div>
+  </section>
+
+</div>
