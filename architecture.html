@@ -116,23 +116,26 @@
     <div class="layer">
       <div class="layer-label"><span class="layer-dot" style="background:var(--l-data)"></span>Data Sources</div>
       <div class="row cols-6">
-        <div class="box" style="--accent:var(--l-data)"><div class="t">CAAQMS Stations</div><div class="s">Real-time AQI / PM2.5</div><div class="tag">Synthetic today</div></div>
-        <div class="box" style="--accent:var(--l-data)"><div class="t">Traffic Density</div><div class="s">Congestion by ward</div><div class="tag">Synthetic today</div></div>
-        <div class="box" style="--accent:var(--l-data)"><div class="t">Construction Permits</div><div class="s">Municipal registry</div><div class="tag">Synthetic today</div></div>
-        <div class="box" style="--accent:var(--l-data)"><div class="t">Industrial Stacks</div><div class="s">Proximity + emission class</div><div class="tag">Synthetic today</div></div>
+        <div class="box" style="--accent:var(--l-data)"><div class="t">CAAQMS Stations</div><div class="s">Real-time AQI / PM2.5</div><div class="tag">Live path built (WAQI) — blocked on a free signup key</div></div>
+        <div class="box" style="--accent:var(--l-data)"><div class="t">Traffic Density</div><div class="s">Congestion by ward</div><div class="tag">Synthetic — no free real-time source exists</div></div>
+        <div class="box" style="--accent:var(--l-data)"><div class="t">Construction Permits</div><div class="s">Municipal registry</div><div class="tag">Synthetic — no free real-time source exists</div></div>
+        <div class="box" style="--accent:var(--l-data)"><div class="t">Industrial Stacks</div><div class="s">Proximity + emission class</div><div class="tag">Synthetic — no free real-time source exists</div></div>
         <div class="box" style="--accent:var(--l-data)"><div class="t">Meteorology</div><div class="s">Wind dir / speed</div><div class="tag">Synthetic today</div></div>
-        <div class="box dashed" style="--accent:var(--l-data)"><div class="t">Satellite (Sentinel/MODIS)</div><div class="s">Thermal anomalies, land use</div><div class="tag">Not built</div></div>
+        <div class="box dashed" style="--accent:var(--l-data)"><div class="t">Satellite (Sentinel/MODIS)</div><div class="s">Thermal anomalies, land use</div><div class="tag">Not built — same signup wall as CAAQMS</div></div>
       </div>
     </div>
 
     <div class="arrow-row"><svg width="24" height="26" viewBox="0 0 24 26"><path d="M12 0 V18 M4 12 L12 20 L20 12" stroke="var(--arrow)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
 
     <div class="layer">
-      <div class="layer-label"><span class="layer-dot" style="background:var(--l-agent)"></span>Ingestion &amp; Reasoning Layer <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--text-muted)">— data.py + agent.py</span></div>
-      <div class="row cols-2">
-        <div class="box" style="--accent:var(--l-agent)"><div class="t">Ward Feature Builder</div><div class="s">Normalizes all sources into one per-ward record (AQI, PM2.5, traffic, permits, stack proximity, wind, sensitive sites, lat/lon).</div></div>
-        <div class="box" style="--accent:var(--l-agent)"><div class="t">Reasoning Engine</div><div class="s">Anthropic LLM call when <code>ANTHROPIC_API_KEY</code> is set → structured JSON attribution. Falls back to a transparent, auditable rule-based scorer when it isn't — zero-setup demo path.</div></div>
+      <div class="layer-label"><span class="layer-dot" style="background:var(--l-agent)"></span>5-Agent Pipeline <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--text-muted)">— agents/*.py, coordinated by orchestrator.py</span></div>
+      <div class="row cols-4">
+        <div class="box" style="--accent:var(--l-agent)"><div class="t">SourceAttributionAgent</div><div class="s">Raw ward data → top source + confidence + rationale. Anthropic LLM if <code>ANTHROPIC_API_KEY</code> is set, else a transparent rule-based scorer.</div></div>
+        <div class="box" style="--accent:var(--l-agent)"><div class="t">ForecastAgent</div><div class="s">Real Gaussian plume dispersion model (Pasquill-Gifford stability classes + Briggs urban coefficients), not a lookup table. Needs attribution's source category.</div></div>
+        <div class="box" style="--accent:var(--l-agent)"><div class="t">EnforcementAgent</div><div class="s">Severity × confidence × sensitive population → ranked priority + recommended action.</div></div>
+        <div class="box" style="--accent:var(--l-agent)"><div class="t">CitizenAdvisoryAgent</div><div class="s">Forecast-peak-aware messaging → mobile push / public display / IVR script, in the ward's regional language.</div></div>
       </div>
+      <div class="flow-note">runs per ward, in sequence, then <strong>CityIntelligenceAgent</strong> rolls up all wards in a city into one comparison record</div>
     </div>
 
     <div class="arrow-row"><svg width="24" height="26" viewBox="0 0 24 26"><path d="M12 0 V18 M4 12 L12 20 L20 12" stroke="var(--arrow)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
@@ -141,21 +144,23 @@
       <div class="layer-label"><span class="layer-dot" style="background:var(--l-intel)"></span>Intelligence Outputs</div>
       <div class="row cols-4">
         <div class="box" style="--accent:var(--l-intel)"><div class="t">Source Attribution</div><div class="s">Top pollution source + confidence + rationale, per ward</div></div>
-        <div class="box" style="--accent:var(--l-intel)"><div class="t">24h Forecast</div><div class="s">Diurnal-loading model, wind-adjusted, per-ward hourly curve</div></div>
-        <div class="box" style="--accent:var(--l-intel)"><div class="t">Enforcement Priority</div><div class="s">Severity × confidence × sensitive-population score, ranked</div></div>
-        <div class="box" style="--accent:var(--l-intel)"><div class="t">Citizen Advisory</div><div class="s">Plain-language health guidance, English + regional language</div></div>
+        <div class="box" style="--accent:var(--l-intel)"><div class="t">24h Forecast</div><div class="s">Real dispersion physics, per-ward hourly curve. Shape-checked against ~3,000 real CPCB station-days/city via <code>validate_forecast.py</code> — fits 3 of 6 cities well, 3 weakly.</div></div>
+        <div class="box" style="--accent:var(--l-intel)"><div class="t">Enforcement Priority</div><div class="s">Severity × confidence × sensitive-population score, ranked nationwide across all 6 cities</div></div>
+        <div class="box" style="--accent:var(--l-intel)"><div class="t">Citizen Advisory</div><div class="s">Plain-language health guidance, English + 1 of 6 regional languages (Kannada/Tamil/Hindi/Marathi/Bengali/Telugu)</div></div>
       </div>
-      <div class="flow-note">all four share one output contract → <code>results.json</code></div>
+      <div class="flow-note">all outputs share one contract → <code>results.json</code> ({ wards: [...], cities: [...] })</div>
     </div>
 
     <div class="arrow-row"><svg width="24" height="26" viewBox="0 0 24 26"><path d="M12 0 V18 M4 12 L12 20 L20 12" stroke="var(--arrow)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
 
     <div class="layer">
       <div class="layer-label"><span class="layer-dot" style="background:var(--l-present)"></span>Presentation — dashboard.html</div>
-      <div class="row cols-4">
+      <div class="row cols-6">
         <div class="box" style="--accent:var(--l-present)"><div class="t">Geospatial Map</div><div class="s">Lat/lon ward plot, severity fill, source ring</div></div>
         <div class="box" style="--accent:var(--l-present)"><div class="t">Severity &amp; Forecast Charts</div><div class="s">AQI bars, 24h sparklines</div></div>
-        <div class="box" style="--accent:var(--l-present)"><div class="t">Advisory Cards</div><div class="s">Bilingual, per-ward</div></div>
+        <div class="box" style="--accent:var(--l-present)"><div class="t">Enforcement Queue</div><div class="s">All 20 wards, all 6 cities, ranked</div></div>
+        <div class="box" style="--accent:var(--l-present)"><div class="t">Multi-City Comparison</div><div class="s">Avg AQI, dominant source, worst ward per city</div></div>
+        <div class="box" style="--accent:var(--l-present)"><div class="t">Multi-Channel Advisory</div><div class="s">Mobile push, public display, IVR script — 6 languages</div></div>
         <div class="box" style="--accent:var(--l-present)"><div class="t">Data Table</div><div class="s">Full accessible view</div></div>
       </div>
     </div>
@@ -167,7 +172,7 @@
       <div class="row cols-3">
         <div class="box" style="--accent:var(--l-consumer)"><div class="t">City Administrators</div><div class="s">Ward-level situational awareness, cross-ward comparison</div></div>
         <div class="box" style="--accent:var(--l-consumer)"><div class="t">Enforcement Teams</div><div class="s">Ranked inspection queue with recommended action per ward</div></div>
-        <div class="box dashed" style="--accent:var(--l-consumer)"><div class="t">Citizens (mobile / IVR / public display)</div><div class="s">Personalised advisory push</div><div class="tag">Not built — web dashboard only, today</div></div>
+        <div class="box" style="--accent:var(--l-consumer)"><div class="t">Citizens (mobile / IVR / public display)</div><div class="s">Personalised advisory push, forecast-peak-aware, in the resident's own language</div><div class="tag">Built — 3 channels × 6 languages. Not built: actual delivery integration (SMS gateway, IVR telephony, display-board API) — this generates the message, not the send.</div></div>
       </div>
     </div>
 
@@ -178,6 +183,6 @@
       <div class="legend-item"><span class="legend-swatch" style="background:var(--l-present)"></span>Presentation</div>
       <div class="legend-item"><span class="legend-swatch" style="background:var(--l-consumer)"></span>Consumer</div>
     </div>
-    <div class="legend-note">Solid border = implemented in the current prototype. Dashed + "Not built" tag = production extension point, explicitly out of scope for the 1-hour build.</div>
+    <div class="legend-note">Solid border = implemented and verified in the current prototype. Dashed + "Not built" tag = blocked on a real dependency this prototype can't obtain on its own (a free-signup API key, a telephony/SMS gateway) — see README.md for exactly what's needed.</div>
   </div>
 </div>
