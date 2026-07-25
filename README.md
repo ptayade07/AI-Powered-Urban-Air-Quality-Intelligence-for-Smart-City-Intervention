@@ -179,6 +179,10 @@ install, no internet required.
 python agent.py          # writes results.json, prints attribution/forecast/
                           # enforcement/advisory output to console
 python validate_forecast.py   # compares the forecast model's shape to real CPCB data
+python -m unittest test_pipeline -v   # 50 tests: stability classes, dispersion
+                                       # math, enforcement scoring, LLM-response
+                                       # parsing (incl. markdown-fenced JSON),
+                                       # station matching, full pipeline smoke test
 ```
 
 Or double-click `run_demo.bat` (Windows) / run `./run_demo.sh` (Mac/Linux) to
