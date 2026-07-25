@@ -47,6 +47,7 @@ not a bug being papered over. A production version would need per-region
 calibration against local historical data, not one global formula.
 """
 
+import datetime
 import math
 
 # --- Pasquill-Gifford stability classification -------------------------------
@@ -180,34 +181,54 @@ class ForecastAgent:
     # 6 cities — see validate_forecast.py and the note on dispersion_weight().
     BACKGROUND_FRACTION = 0.3
 
-    def forecast_curve(self, zone: dict, hours: int = 24) -> list[float]:
+    def forecast_curve(self, zone: dict, hours: int = 24, start_hour: int | None = None) -> list[float]:
+        # start_hour anchors index 0 of the returned curve to a real clock
+        # hour. Defaults to the actual current hour so "forecast_24h[0]" means
+        # "now", not "midnight" — stability_class()/emission_factor() index by
+        # literal clock hour internally, so without this the model silently
+        # assumed every run happened at 00:00, regardless of when it actually
+        # ran (a real bug: see git history / README for how this was found).
+        # validate_forecast.py passes start_hour=0 explicitly, since it
+        # compares against a real reference indexed 0=midnight..23=23:00 and
+        # needs that fixed anchor, not "now", for a fair comparison.
+        if start_hour is None:
+            start_hour = datetime.datetime.now().hour
         weight = dispersion_weight(zone["wind_speed_kmph"])
-        anchor = self.relative_concentration(0, zone, weight)
+        anchor = self.relative_concentration(start_hour, zone, weight)
         background = self.BACKGROUND_FRACTION * zone["aqi"]
         local_baseline = (1 - self.BACKGROUND_FRACTION) * zone["aqi"]
         raw = []
-        for h in range(hours):
-            ratio = self.relative_concentration(h, zone, weight) / anchor
+        for i in range(hours):
+            actual_hour = (start_hour + i) % 24
+            ratio = self.relative_concentration(actual_hour, zone, weight) / anchor
             raw.append(background + local_baseline * ratio)
         # 3-hour centred smoothing: the stepwise Pasquill class assignment
         # produces sharp hour-boundary jumps a real forecast product would
         # smooth before display; this doesn't change the physics, just how
         # cleanly it's presented (standard post-processing, not new signal).
         smoothed = []
-        for h in range(hours):
-            window = [raw[(h + o) % hours] for o in (-1, 0, 1)]
+        for i in range(hours):
+            window = [raw[(i + o) % hours] for o in (-1, 0, 1)]
             smoothed.append(round(sum(window) / len(window)))
         return smoothed
 
-    def run(self, zone: dict, top_source: str = "mixed_regional_transport") -> dict:
+    def run(
+        self, zone: dict, top_source: str = "mixed_regional_transport", start_hour: int | None = None
+    ) -> dict:
         # top_source comes from the attribution agent's output — this agent
         # doesn't infer it itself, only consumes it, same contract as the
         # other downstream agents in the pipeline.
+        if start_hour is None:
+            start_hour = datetime.datetime.now().hour
         zone_with_source = {**zone, "_forecast_source": top_source}
-        curve = self.forecast_curve(zone_with_source)
-        peak = max(curve)
+        curve = self.forecast_curve(zone_with_source, start_hour=start_hour)
+        peak_index = curve.index(max(curve))
         return {
             "forecast_24h": curve,
-            "forecast_peak": peak,
-            "forecast_peak_hour": curve.index(peak),
+            "forecast_start_hour": start_hour,
+            "forecast_peak": curve[peak_index],
+            # Real clock hour the peak occurs at, not an offset from an
+            # arbitrary anchor — e.g. "18" means 18:00 today/tomorrow, not
+            # "18 hours after whenever this happened to run".
+            "forecast_peak_hour": (start_hour + peak_index) % 24,
         }
