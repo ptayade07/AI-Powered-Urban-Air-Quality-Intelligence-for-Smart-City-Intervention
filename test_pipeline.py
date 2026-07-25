@@ -299,6 +299,26 @@ class TestCityIntelligenceAgent(unittest.TestCase):
         self.assertEqual(summary["worst_ward"], "B")
         self.assertEqual(summary["worst_ward_aqi"], 200)
 
+    def test_thin_sample_flagged_below_threshold(self):
+        wards = [
+            {"aqi": 100, "confidence": 0.5, "top_source": "vehicular_traffic", "zone": "A"},
+            {"aqi": 200, "confidence": 0.7, "top_source": "industrial_emissions", "zone": "B"},
+        ]
+        summary = self.agent.run("TinyCity", wards)
+        self.assertTrue(summary["is_thin_sample"])
+        self.assertIsNotNone(summary["sample_note"])
+        self.assertIn("2 monitored ward", summary["sample_note"])
+
+    def test_not_flagged_at_or_above_threshold(self):
+        wards = [
+            {"aqi": 100, "confidence": 0.5, "top_source": "vehicular_traffic", "zone": "A"},
+            {"aqi": 200, "confidence": 0.7, "top_source": "industrial_emissions", "zone": "B"},
+            {"aqi": 150, "confidence": 0.6, "top_source": "industrial_emissions", "zone": "C"},
+        ]
+        summary = self.agent.run("BiggerCity", wards)
+        self.assertFalse(summary["is_thin_sample"])
+        self.assertIsNone(summary["sample_note"])
+
 
 class TestAdvisoryAgent(unittest.TestCase):
     def test_every_language_covers_every_source(self):

@@ -1194,7 +1194,9 @@
         "vehicular_traffic": 1
       },
       "worst_ward": "Anand Vihar",
-      "worst_ward_aqi": 312
+      "worst_ward_aqi": 312,
+      "is_thin_sample": false,
+      "sample_note": null
     },
     {
       "city": "Kolkata",
@@ -1207,7 +1209,9 @@
         "vehicular_traffic": 1
       },
       "worst_ward": "Howrah",
-      "worst_ward_aqi": 205
+      "worst_ward_aqi": 205,
+      "is_thin_sample": true,
+      "sample_note": "Based on only 2 monitored wards — treat 'dominant source' and 'avg AQI' as indicative, not statistically robust."
     },
     {
       "city": "Bengaluru",
@@ -1221,7 +1225,9 @@
         "construction_dust": 2
       },
       "worst_ward": "Peenya Industrial Area",
-      "worst_ward_aqi": 241
+      "worst_ward_aqi": 241,
+      "is_thin_sample": false,
+      "sample_note": null
     },
     {
       "city": "Hyderabad",
@@ -1234,7 +1240,9 @@
         "construction_dust": 1
       },
       "worst_ward": "Patancheru",
-      "worst_ward_aqi": 188
+      "worst_ward_aqi": 188,
+      "is_thin_sample": true,
+      "sample_note": "Based on only 2 monitored wards — treat 'dominant source' and 'avg AQI' as indicative, not statistically robust."
     },
     {
       "city": "Chennai",
@@ -1247,7 +1255,9 @@
         "vehicular_traffic": 2
       },
       "worst_ward": "Manali Industrial Belt",
-      "worst_ward_aqi": 198
+      "worst_ward_aqi": 198,
+      "is_thin_sample": false,
+      "sample_note": null
     },
     {
       "city": "Mumbai",
@@ -1259,7 +1269,9 @@
         "vehicular_traffic": 2
       },
       "worst_ward": "Andheri",
-      "worst_ward_aqi": 142
+      "worst_ward_aqi": 142,
+      "is_thin_sample": true,
+      "sample_note": "Based on only 2 monitored wards — treat 'dominant source' and 'avg AQI' as indicative, not statistically robust."
     }
   ]
 }
