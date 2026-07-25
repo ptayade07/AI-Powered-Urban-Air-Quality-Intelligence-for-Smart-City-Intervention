@@ -13,6 +13,13 @@ import json
 import os
 import sys
 
+RECOMMENDED_SOURCES = {
+    "vehicular_traffic",
+    "construction_dust",
+    "industrial_emissions",
+    "mixed_regional_transport",
+}
+
 AQI_CATEGORY_BANDS = [
     (0, 50, "Good"),
     (51, 100, "Satisfactory"),
@@ -28,6 +35,33 @@ def aqi_category(aqi: int) -> str:
         if lo <= aqi <= hi:
             return label
     return "Severe"
+
+
+def extract_json(text: str) -> str:
+    """Strip common LLM response wrapping before json.loads() sees it.
+
+    This path was never exercised end-to-end (no ANTHROPIC_API_KEY has been
+    available in any session this was built in) — json.loads() was being
+    called on the raw response with no defense against the two most common
+    real-world LLM habits: wrapping JSON in a ```json ... ``` fence, or
+    prefacing it with a sentence of prose despite "Return ONLY valid JSON"
+    in the prompt. Without this, a live LLM call could silently fall back
+    to the heuristic scorer on the very first real run, indistinguishable
+    from the zero-setup default path except for a buried `_note` field.
+    """
+    stripped = text.strip()
+    if stripped.startswith("```"):
+        lines = stripped.split("\n")
+        lines = lines[1:]  # drop opening fence (``` or ```json)
+        if lines and lines[-1].strip() == "```":
+            lines = lines[:-1]
+        elif lines and lines[-1].strip().endswith("```"):
+            lines[-1] = lines[-1].rsplit("```", 1)[0]
+        stripped = "\n".join(lines).strip()
+    start, end = stripped.find("{"), stripped.rfind("}")
+    if start != -1 and end != -1 and end > start:
+        stripped = stripped[start:end + 1]
+    return stripped
 
 
 class SourceAttributionAgent:
@@ -47,7 +81,7 @@ Ward data:
 - Wind: {zone['wind_dir']} at {zone['wind_speed_kmph']} km/h
 
 Return ONLY valid JSON with keys:
-  "top_source": one of ["vehicular_traffic","construction_dust","industrial_emissions","mixed_regional_transport"],
+  "top_source": one of {sorted(RECOMMENDED_SOURCES)},
   "confidence": float 0-1,
   "rationale": one sentence explaining the attribution using the data given
 """
@@ -99,8 +133,17 @@ Return ONLY valid JSON with keys:
         raw = self.call_llm(self.build_prompt(zone))
         if raw:
             try:
-                attribution = json.loads(raw)
-            except json.JSONDecodeError:
+                attribution = json.loads(extract_json(raw))
+                if attribution.get("top_source") not in RECOMMENDED_SOURCES:
+                    # LLM returned valid JSON but not one of the 4 categories
+                    # every downstream agent's lookup tables are keyed by
+                    # (RECOMMENDED_ACTION, LOCAL_PHRASES) — those .get(...)
+                    # calls have their own generic fallback, but catching it
+                    # here means we report *why* honestly instead of quietly
+                    # degrading through two more layers of fallback.
+                    attribution = self.heuristic_attribution(zone)
+                    attribution["_note"] = "LLM returned an unrecognized top_source category; used heuristic fallback."
+            except (json.JSONDecodeError, AttributeError):
                 attribution = self.heuristic_attribution(zone)
                 attribution["_note"] = "LLM output failed to parse; used heuristic fallback."
         else:
